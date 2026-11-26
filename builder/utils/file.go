@@ -36,7 +36,12 @@ func WriteToBuildsDir(name string, data []byte) (string, error) { // where it wr
 			return "", err
 		}
 
-		return writeTo, nil
+		absolute, err := filepath.Abs(writeTo)
+		if err != nil {
+			return writeTo, nil
+		}
+
+		return absolute, nil
 	}
 
 	items, err := os.ReadDir(buildsDir)
