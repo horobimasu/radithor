@@ -9,11 +9,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-const (
-	_WM_USER uint32 = 0x0400
-	_WM_QUIT uint32 = 0x0012
-)
-
 var NotInPanicModeErr = errors.New("panic mode already disabled")
 
 // todo, make the errors or wtv do something

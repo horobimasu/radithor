@@ -1,6 +1,13 @@
 package discord
 
-import "github.com/bwmarrin/discordgo"
+import (
+	"bytes"
+	"fmt"
+
+	"github.com/bwmarrin/discordgo"
+)
+
+const _MAX_MSG_LEN = 1990
 
 type CommandContext struct {
 	Session     *discordgo.Session
@@ -15,8 +22,20 @@ func (ctx *CommandContext) GetReferenceMsg() *discordgo.Message {
 	return ctx.Message.ReferencedMessage
 }
 
-func (ctx *CommandContext) ReplyMsg(text string) (*discordgo.Message, error) {
-	return ctx.Session.ChannelMessageSendReply(ctx.ChannelID, text, ctx.Message.Reference())
+func (ctx *CommandContext) ReplyMsg(text string, args ...any) (*discordgo.Message, error) {
+	theText := fmt.Sprintf(text, args...)
+	if len(theText) > _MAX_MSG_LEN {
+		return ctx.SendComplexMsg(&discordgo.MessageSend{
+			Reference: ctx.Message.Reference(),
+			Files: []*discordgo.File{{
+				Name:        "file.txt",
+				ContentType: "text/plain",
+				Reader:      bytes.NewReader([]byte(theText)),
+			}},
+		})
+	}
+
+	return ctx.Session.ChannelMessageSendReply(ctx.ChannelID, theText, ctx.Message.Reference())
 }
 
 func (ctx *CommandContext) SendComplexMsg(data *discordgo.MessageSend) (*discordgo.Message, error) {

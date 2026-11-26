@@ -55,7 +55,7 @@ func GetClipboardText() (string, error) {
 	)), nil
 }
 
-func CopyToClipboard(text string) error {
+func CopyToClipboard(text string, clear bool) error {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 
@@ -80,6 +80,10 @@ func CopyToClipboard(text string) error {
 	err := windowsx.EmptyClipboard()
 	if err != nil {
 		return err
+	}
+
+	if clear {
+		return nil
 	}
 
 	utf16Text, err := windows.UTF16FromString(text)

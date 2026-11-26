@@ -6,6 +6,7 @@ import (
 
 	"radithor/bot/discord"
 	"radithor/funcs"
+	"radithor/utils"
 
 	"github.com/bwmarrin/discordgo"
 )
@@ -20,7 +21,7 @@ func (*ScreenshotCommand) Exec(ctx *discord.CommandContext, args []string) {
 		}
 	}
 
-	pic, err := funcs.CaptureScreen(screen)
+	pic, err := funcs.CaptureScreen(screen, !utils.HasFlag(args, "nocursor"))
 	if err != nil {
 		ctx.ReplyMsg(fmt.Sprintf("Failed to take screenshot - %v", err))
 		return

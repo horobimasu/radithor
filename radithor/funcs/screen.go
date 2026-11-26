@@ -48,7 +48,6 @@ func SetScreenOrientation(screenName string, orientation uint32) error {
 	}
 
 	var device windowsx.DeviceMode
-	device.Size = uint16(unsafe.Sizeof(device))
 
 	err := windowsx.EnumDisplaySettings(screen, windowsx.ENUM_CURRENT_SETTINGS, &device)
 	if err != nil {

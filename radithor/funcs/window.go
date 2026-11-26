@@ -3,6 +3,7 @@ package funcs
 import (
 	"errors"
 	"math/rand"
+	"syscall"
 	"time"
 
 	"github.com/horobimasu/windowsx"
@@ -10,6 +11,8 @@ import (
 )
 
 const _BOUNCE_FPS int64 = 60
+
+const MSG_BOX_CLASS_NAME = "#32770"
 
 // the original plan was to use dialog boxes like how
 // endermanch did it with 2989.exe
@@ -21,7 +24,7 @@ func BounceMessageBox(tempTitle string, newTitle string, speed float64) error {
 	timeout := time.Now().Add(6 * time.Second)
 	for time.Now().Before(timeout) {
 		theHandle, err := windowsx.FindWindow(
-			windows.StringToUTF16Ptr("#32770"),
+			windows.StringToUTF16Ptr(MSG_BOX_CLASS_NAME),
 			windows.StringToUTF16Ptr(tempTitle),
 		)
 
@@ -112,4 +115,36 @@ func BounceWindow(handle uintptr, speed float64) error {
 	}
 
 	return nil
+}
+
+func KillWindowsWithClassName(className string) (int, error) {
+	var kills int
+
+	err := windows.EnumWindows(syscall.NewCallback(func(handle windows.HWND, _ uintptr) uintptr {
+		buffer := make([]uint16, 256)
+
+		copied, err := windows.GetClassName(handle, &buffer[0], int32(len(buffer)))
+		if err != nil {
+			return 1
+		}
+
+		if windows.UTF16ToString(buffer[:copied]) != MSG_BOX_CLASS_NAME {
+			return 1
+		}
+
+		err = windowsx.PostMessage(uintptr(handle), windowsx.WM_CLOSE, 0, 0)
+		if err != nil {
+			return 1
+		}
+
+		kills++
+
+		return 1
+	}), nil)
+
+	if err != nil {
+		return 0, err
+	}
+
+	return kills, nil
 }

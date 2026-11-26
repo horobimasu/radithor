@@ -172,7 +172,7 @@ func EnableWindowTextChangeDetection() {
 		runtime.LockOSThread()
 
 		var msg windowsx.Msg
-		windowsx.PeekMessage(&msg, 0, _WM_USER, _WM_USER, windowsx.PM_NOREMOVE)
+		windowsx.PeekMessage(&msg, 0, windowsx.WM_USER, windowsx.WM_USER, windowsx.PM_NOREMOVE)
 
 		windowTextChangeHookThread = windows.GetCurrentThreadId()
 
@@ -203,7 +203,7 @@ func EnableWindowTextChangeDetection() {
 }
 
 func DisableWindowTextChangeDetection() {
-	windowsx.PostThreadMessage(windowTextChangeHookThread, _WM_QUIT, 0, 0)
+	windowsx.PostThreadMessage(windowTextChangeHookThread, windowsx.WM_QUIT, 0, 0)
 }
 
 // this detects the ProcsToDetect too since its the same hook
@@ -212,7 +212,7 @@ func EnableWindowTitleDetection() {
 		runtime.LockOSThread()
 
 		var msg windowsx.Msg
-		windowsx.PeekMessage(&msg, 0, _WM_USER, _WM_USER, windowsx.PM_NOREMOVE)
+		windowsx.PeekMessage(&msg, 0, windowsx.WM_USER, windowsx.WM_USER, windowsx.PM_NOREMOVE)
 
 		windowCreateHookThread = windows.GetCurrentThreadId()
 
@@ -243,5 +243,5 @@ func EnableWindowTitleDetection() {
 }
 
 func DisableWindowTitleDetection() {
-	windowsx.PostThreadMessage(windowCreateHookThread, _WM_QUIT, 0, 0)
+	windowsx.PostThreadMessage(windowCreateHookThread, windowsx.WM_QUIT, 0, 0)
 }

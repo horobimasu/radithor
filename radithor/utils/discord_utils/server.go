@@ -2,9 +2,10 @@ package discord_utils
 
 import (
 	"encoding/hex"
+	"strings"
+
 	"radithor/core"
 	"radithor/core/core_funcs"
-	"strings"
 
 	"github.com/bwmarrin/discordgo"
 )

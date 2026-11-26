@@ -1,9 +1,6 @@
 package discord
 
-import (
-	"fmt"
-	"strings"
-)
+import "strings"
 
 type Flag struct {
 	Exec func(ctx *CommandContext, args []string)
@@ -60,6 +57,7 @@ func (cmd *FlagCommand) RunFlag(ctx *CommandContext, firstWord string, args []st
 
 	switch len(matches) {
 	case 0:
+		ctx.ReplyMsg("Flag `%s` does not exist.", firstWord)
 		return false
 
 	case 1:
@@ -67,12 +65,7 @@ func (cmd *FlagCommand) RunFlag(ctx *CommandContext, firstWord string, args []st
 		return true
 
 	default:
-		names := make([]string, len(matches))
-		for i, flag := range matches {
-			names[i] = "`-" + flag.Name + "`"
-		}
-
-		ctx.ReplyMsg(fmt.Sprintf("Flag `%s` does not exist.", firstWord))
+		ctx.ReplyMsg("Flag `%s` is ambiguous.", firstWord)
 		return false
 	}
 }

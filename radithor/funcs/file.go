@@ -37,7 +37,7 @@ const (
 	GRPICONDIRENTRY_LEN = 14
 )
 
-type image struct {
+type icon struct {
 	Width  byte
 	Height byte
 	Colors byte
@@ -170,7 +170,7 @@ func SetExeFileFileIcon(fileToSetPath string, fileToGetFromPath string) error {
 	return nil
 }
 
-func GetExeFileFileIcons(filePath string) ([]image, error) {
+func GetExeFileFileIcons(filePath string) ([]icon, error) {
 	filePath = gotils.ExpandPath(filePath)
 
 	theHandle, err := windows.LoadLibraryEx(filePath, 0, windows.LOAD_LIBRARY_AS_DATAFILE)
@@ -217,7 +217,7 @@ func GetExeFileFileIcons(filePath string) ([]image, error) {
 		return nil, errors.New("icon data too small")
 	}
 
-	images := make([]image, 0, count)
+	images := make([]icon, 0, count)
 
 	for i := range count {
 		entry := data[GRPICONDIR_LEN+(i*GRPICONDIRENTRY_LEN):]
@@ -228,7 +228,7 @@ func GetExeFileFileIcons(filePath string) ([]image, error) {
 			return nil, err
 		}
 
-		images = append(images, image{
+		images = append(images, icon{
 			Width:  entry[0],
 			Height: entry[1],
 			Colors: entry[2],

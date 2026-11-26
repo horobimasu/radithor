@@ -57,7 +57,11 @@ func InitWhitelistedUsers(ses *discordgo.Session, serverId string) error {
 
 		serverOwner = server.OwnerID
 
-		core.LogInfo("[InitWhitelistedUsers] server ownder of server %s: %s", serverId, serverOwner)
+		core.LogInfo("[InitWhitelistedUsers] ownder of server %s (%s): %s",
+			serverId,
+			server.Name,
+			serverOwner,
+		)
 	}
 
 	if len(ids) == 0 {

@@ -47,7 +47,7 @@ func log(text string) {
 	var time any = now.Unix()
 
 	if store.DEBUG_MODE_ENABLED {
-		time = strings.ToLower(now.Format("02/01/2006 3:04 PM"))
+		time = strings.ToLower(now.Format("02/01/2006 3:04:05 PM"))
 	}
 
 	diskFile, proxyFilePath, err := GetLogsFilePath()

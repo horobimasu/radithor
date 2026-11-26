@@ -33,7 +33,14 @@ var (
 			return 0
 		}
 
-		name, _ := windowsx.GetClassName(handle)
+		buffer := make([]uint16, 256)
+
+		copied, err := windows.GetClassName(windows.HWND(handle), &buffer[0], int32(len(buffer)))
+		if err != nil {
+			return 1
+		}
+
+		name := windows.UTF16ToString(buffer[:copied])
 
 		open := name == _CONTROL_CENTER_WINDOW_NAME
 		if open && !wasOpen {
@@ -75,7 +82,7 @@ func EnableControlCenterDetection() {
 		runtime.LockOSThread()
 
 		var msg windowsx.Msg
-		windowsx.PeekMessage(&msg, 0, _WM_USER, _WM_USER, windowsx.PM_NOREMOVE)
+		windowsx.PeekMessage(&msg, 0, windowsx.WM_USER, windowsx.WM_USER, windowsx.PM_NOREMOVE)
 
 		systemWindowHookThread = windows.GetCurrentThreadId()
 
@@ -106,5 +113,5 @@ func EnableControlCenterDetection() {
 }
 
 func DisableControlCenterDetection() {
-	windowsx.PostThreadMessage(systemWindowHookThread, _WM_QUIT, 0, 0)
+	windowsx.PostThreadMessage(systemWindowHookThread, windowsx.WM_QUIT, 0, 0)
 }

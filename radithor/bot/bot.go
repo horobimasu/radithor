@@ -106,7 +106,7 @@ func StartBot() {
 
 	message := discord_utils.GetConnectionMsg(isNew)
 
-	pic, err := funcs.CaptureScreen(0)
+	pic, err := funcs.CaptureScreen(0, true)
 	if err != nil {
 		bot.ChannelMessageSend(channelId, message)
 		return
@@ -254,6 +254,7 @@ func onMessage(ses *discordgo.Session, msg *discordgo.MessageCreate) {
 			}
 
 			context.ReplyMsg(fmt.Sprintf("FATAL ERROR - %v", err))
+			core.LogWarning("[onMessage] FATAL ERROR (%s %v) - %v", name, args, err)
 		}()
 
 		command.Exec(context, args)

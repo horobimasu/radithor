@@ -2,32 +2,25 @@ package commands
 
 import (
 	"fmt"
-	"time"
 
 	"radithor/bot/discord"
 	"radithor/funcs"
-	"radithor/store"
 	"radithor/utils"
 
 	"github.com/horobimasu/gotils"
 	"golang.org/x/sys/windows"
 )
 
-const _DEBUG_MODE_NOTIFS_COOLDOWN_MILIS int64 = 20 * 1000
-
-var lastMessageBox int64
-
 func (*NotifExCommand) Exec(ctx *discord.CommandContext, args []string) {
-	if store.DEBUG_MODE_ENABLED && store.DEBUG_MODE_LIMIT_MESSAGE_BOXES {
-		now := time.Now().UnixMilli()
-
-		timeLeft := _DEBUG_MODE_NOTIFS_COOLDOWN_MILIS - (now - lastMessageBox)
-		if timeLeft > 0 {
-			ctx.ReplyMsg(fmt.Sprintf("You need to wait %d second(s) before executing this command again.", timeLeft))
+	if utils.HasFlag(args, "clear") {
+		killed, err := funcs.KillWindowsWithClassName(funcs.MSG_BOX_CLASS_NAME)
+		if err != nil {
+			ctx.ReplyMsg(fmt.Sprintf("Failed to clear message boxes - %v", err))
 			return
 		}
 
-		lastMessageBox = now
+		ctx.ReplyMsg(fmt.Sprintf("Cleared %d message box(es).", killed))
+		return
 	}
 
 	title, rest := utils.GetWrapped(args, "title")
@@ -41,11 +34,6 @@ func (*NotifExCommand) Exec(ctx *discord.CommandContext, args []string) {
 	count, _, found := utils.GetWrappedNumberStr(rest, "count")
 	if !found || count < 1 {
 		count = 1
-	}
-
-	if count > 15 && store.DEBUG_MODE_ENABLED && store.DEBUG_MODE_LIMIT_MESSAGE_BOXES {
-		count = 15
-		lastMessageBox = time.Now().UnixMilli()
 	}
 
 	bouncing := utils.HasFlagStr(rest, "bounce")

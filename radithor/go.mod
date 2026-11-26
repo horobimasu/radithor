@@ -1,16 +1,15 @@
 module radithor
 
-go 1.26.3
-
-require golang.org/x/sys v0.49.0
-
-require shared v0.0.0
+go 1.27.3
 
 require (
 	github.com/bwmarrin/discordgo v0.29.0
 	github.com/horobimasu/gotils v0.0.0-20261114022809-1721b83bb122
-	github.com/horobimasu/windowsx v0.0.0-20261118110036-c9ae472e745a
+	github.com/horobimasu/winboard v0.0.0-20261124093734-64c0ed861152
+	github.com/horobimasu/windowsx v0.0.0-20261126071356-be674c0d94a8
 	github.com/kbinani/screenshot v0.0.0-20250624051815-089614a94018
+	golang.org/x/sys v0.49.0
+	shared v0.0.0
 )
 
 require (

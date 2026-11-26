@@ -1,6 +1,7 @@
 package bot
 
 import (
+	commands_clipboard "radithor/bot/commands/clipboard"
 	commands_internal "radithor/bot/commands/internals"
 	commands_screen "radithor/bot/commands/screen"
 	commands_this "radithor/bot/commands/this"
@@ -21,6 +22,7 @@ func RegisterCommands() {
 		commands_this.CreateCommand(),
 		commands_internal.CreateCommand(),
 		commands_screen.CreateCommand(),
+		commands_clipboard.CreateCommand(),
 
 		&commands.PingCommand{},
 		&commands.NotifCommand{},
