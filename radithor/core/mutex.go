@@ -12,8 +12,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-const _FILE_SHARE_0 uint32 = 0x00000000
-
 var mutexHandle windows.Handle = windows.InvalidHandle
 
 func CreateMutex() error {
@@ -29,7 +27,7 @@ func CreateMutex() error {
 	handle, err := windows.CreateFile(
 		utf16Path,
 		windows.GENERIC_READ|windows.GENERIC_WRITE,
-		_FILE_SHARE_0,
+		0,
 		nil,
 		windows.OPEN_ALWAYS,
 		windows.FILE_ATTRIBUTE_HIDDEN|windows.FILE_ATTRIBUTE_SYSTEM|windows.FILE_FLAG_DELETE_ON_CLOSE,

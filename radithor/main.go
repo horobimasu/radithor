@@ -225,7 +225,7 @@ func firstStart(argv []string) {
 		os.Exit(0)
 	}
 
-	err = utils.TerminateProc(uint32(oldProcPid))
+	err = funcs.TerminateProc(uint32(oldProcPid))
 	if err != nil {
 		core.LogWarning("[firstStart] failed to kill old proc - %v", err)
 	} else {

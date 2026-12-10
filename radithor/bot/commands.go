@@ -1,13 +1,17 @@
 package bot
 
 import (
+	"strings"
+
 	commands_clipboard "radithor/bot/commands/clipboard"
 	commands_internal "radithor/bot/commands/internals"
+	commands_process "radithor/bot/commands/process"
 	commands_screen "radithor/bot/commands/screen"
 	commands_this "radithor/bot/commands/this"
 
 	"radithor/bot/commands"
 	"radithor/bot/discord"
+	"radithor/core"
 )
 
 type FlagCommand interface {
@@ -16,6 +20,7 @@ type FlagCommand interface {
 }
 
 var commandsList = make(map[string]discord.Command)
+var commandAliases = make(map[string]discord.Command)
 
 func RegisterCommands() {
 	cmds := []discord.Command{
@@ -23,6 +28,7 @@ func RegisterCommands() {
 		commands_internal.CreateCommand(),
 		commands_screen.CreateCommand(),
 		commands_clipboard.CreateCommand(),
+		commands_process.CreateCommand(),
 
 		&commands.PingCommand{},
 		&commands.NotifCommand{},
@@ -30,9 +36,20 @@ func RegisterCommands() {
 		&commands.NotifExCommand{},
 		&commands.DownloadCommand{},
 		&commands.RunCommand{},
+		&commands.TreeCommand{},
+		&commands.UploadCommand{},
 	}
 
 	for _, cmd := range cmds {
-		commandsList[cmd.Name()] = cmd
+		parts := strings.Split(cmd.Name(), ",")
+
+		commandsList[parts[0]] = cmd
+
+		for _, alias := range parts[1:] {
+			commandAliases[alias] = cmd
+		}
 	}
+
+	core.LogInfo("[RegisterCommands] commands: %v", commandsList)
+	core.LogInfo("[RegisterCommands] command aliases: %v", commandAliases)
 }

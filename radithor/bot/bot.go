@@ -26,7 +26,7 @@ var serverId string
 
 var (
 	lastContext   *discord.CommandContext
-	lastCommand   string
+	lastCommand   discord.Command
 	lastArguments []string
 )
 
@@ -204,8 +204,8 @@ func onMessage(ses *discordgo.Session, msg *discordgo.MessageCreate) {
 
 			helpMsg.WriteString("**Commands:**\n```\n")
 
-			for _, command := range commandsList {
-				helpMsg.WriteString(command.Name())
+			for name, command := range commandsList {
+				helpMsg.WriteString(name)
 				helpMsg.WriteString(" - ")
 				helpMsg.WriteString(command.Info())
 				helpMsg.WriteString("\n")
@@ -219,7 +219,7 @@ func onMessage(ses *discordgo.Session, msg *discordgo.MessageCreate) {
 		return
 	}
 
-	if name == cmdPrefix && lastCommand != "" {
+	if name == cmdPrefix && lastCommand != nil {
 		go func() {
 			defer func() {
 				err := recover()
@@ -230,7 +230,7 @@ func onMessage(ses *discordgo.Session, msg *discordgo.MessageCreate) {
 				context.ReplyMsg(fmt.Sprintf("FATAL ERROR - %v", err))
 			}()
 
-			commandsList[lastCommand].Exec(lastContext, lastArguments)
+			lastCommand.Exec(lastContext, lastArguments)
 		}()
 
 		return
@@ -238,12 +238,15 @@ func onMessage(ses *discordgo.Session, msg *discordgo.MessageCreate) {
 
 	command, found := commandsList[name]
 	if !found {
-		context.ReplyMsg(fmt.Sprintf("Command `%s` does not exist.", name))
-		return
+		command, found = commandAliases[name]
+		if !found {
+			context.ReplyMsg(fmt.Sprintf("Command `%s` does not exist.", name))
+			return
+		}
 	}
 
 	lastContext = context
-	lastCommand = name
+	lastCommand = command
 	lastArguments = args
 
 	go func() {

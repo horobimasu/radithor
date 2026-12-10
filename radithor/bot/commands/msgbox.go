@@ -32,7 +32,7 @@ func (*NotifCommand) Exec(ctx *discord.CommandContext, args []string) {
 }
 
 func (*NotifCommand) Name() string {
-	return "msgbox"
+	return "msgbox, messagebox"
 }
 
 func (*NotifCommand) Info() string {

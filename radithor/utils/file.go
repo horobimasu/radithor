@@ -1,20 +1,24 @@
 package utils
 
 import (
+	"archive/zip"
 	"crypto/rand"
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 
 	"radithor/store"
 
 	"github.com/horobimasu/gotils"
+	"golang.org/x/sys/windows"
 )
 
 type DownloadProgress struct {
@@ -22,6 +26,66 @@ type DownloadProgress struct {
 	Err     error
 	Path    string
 	Name    string
+}
+
+func ZipDir(dirPath string) (string, error) { // path of the zip file
+	zipFileName := gotils.GenRandomString(8, gotils.CHARSET_ALPHABETIC)
+
+	if store.DEBUG_MODE_ENABLED {
+		zipFileName = filepath.Base(dirPath)
+	}
+
+	filePath := filepath.Join(
+		os.TempDir(),
+		fmt.Sprintf("%s.zip", zipFileName),
+	)
+
+	if !store.DEBUG_MODE_ENABLED {
+		windows.SetFileAttributes(
+			windows.StringToUTF16Ptr(filePath),
+			windows.FILE_ATTRIBUTE_HIDDEN|windows.FILE_ATTRIBUTE_SYSTEM,
+		)
+	}
+
+	file, err := os.Create(filePath)
+	if err != nil {
+		return "", err
+	}
+
+	defer file.Close()
+
+	writer := zip.NewWriter(file)
+	defer writer.Close()
+
+	return filePath, filepath.Walk(dirPath, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+
+		if info.IsDir() {
+			return nil
+		}
+
+		rel, err := filepath.Rel(dirPath, path)
+		if err != nil {
+			return err
+		}
+
+		file, err := writer.Create(rel)
+		if err != nil {
+			return err
+		}
+
+		open, err := os.Open(path)
+		if err != nil {
+			return err
+		}
+
+		defer open.Close()
+
+		_, err = io.Copy(file, open)
+		return err
+	})
 }
 
 func CorruptFile(filePath string, passes uint) error {
@@ -154,6 +218,81 @@ func DownloadFileWithProgress(url string, dstDir string) <-chan DownloadProgress
 	}()
 
 	return progress
+}
+
+func GenFileTree(rootDir string, maxDepth int) (string, error) {
+	rootDir = gotils.ExpandPath(rootDir)
+
+	items, err := os.ReadDir(rootDir)
+	if err != nil {
+		return "", err
+	}
+
+	var tree strings.Builder
+	fmt.Fprintf(&tree, "%s\n", rootDir)
+
+	internalGenFileTree(rootDir, maxDepth, &tree, items, "", 1)
+
+	return tree.String(), nil
+}
+
+func internalGenFileTree(
+	dir string,
+	maxDepth int,
+	builder *strings.Builder,
+	items []os.DirEntry,
+	indents string,
+	currentDepth int,
+) {
+	sort.SliceStable(items, func(i, i2 int) bool {
+		return items[i].IsDir() && !items[i2].IsDir()
+	})
+
+	for i, item := range items {
+		var branch, indent string
+
+		lastOne := i == len(items)-1
+		if lastOne {
+			branch = "└── "
+			indent = indents + "    "
+		} else {
+			branch = "├── "
+			indent = indents + "│   "
+		}
+
+		name := item.Name()
+		innerPath := filepath.Join(dir, name)
+
+		var innerItems []os.DirEntry
+
+		if item.IsDir() {
+			name = "/" + name
+
+			if currentDepth < maxDepth {
+				var err error
+
+				innerItems, err = os.ReadDir(innerPath)
+				if errors.Is(err, fs.ErrPermission) {
+					name = fmt.Sprintf("%s [DENIED]", name)
+				} else if err != nil {
+					name = fmt.Sprintf("%s [%v]", name, err)
+				}
+			}
+		}
+
+		fmt.Fprintf(builder, "%s%s%s\n", indents, branch, name)
+
+		if len(innerItems) > 0 {
+			internalGenFileTree(
+				innerPath,
+				maxDepth,
+				builder,
+				innerItems,
+				indent,
+				currentDepth+1,
+			)
+		}
+	}
 }
 
 func internalDownloadFile(

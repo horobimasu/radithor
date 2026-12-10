@@ -14,7 +14,7 @@ func TestGetAllProcsTitles(t *testing.T) {
 	}
 
 	for _, proc := range all {
-		titles, err := utils.GetWindowTitlesFromPid(proc.Pid)
+		titles, err := utils.GetWindowTitlesFromPid(proc.Pid, false)
 		if err != nil {
 			t.Logf("failed to get titles - %v", err)
 		}

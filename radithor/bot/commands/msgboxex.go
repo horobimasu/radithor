@@ -13,7 +13,7 @@ import (
 
 func (*NotifExCommand) Exec(ctx *discord.CommandContext, args []string) {
 	if utils.HasFlag(args, "clear") {
-		killed, err := funcs.KillWindowsWithClassName(funcs.MSG_BOX_CLASS_NAME)
+		killed, err := funcs.SendCloseMessageToWindowWithClassName(funcs.MSG_BOX_CLASS_NAME, false, false)
 		if err != nil {
 			ctx.ReplyMsg(fmt.Sprintf("Failed to clear message boxes - %v", err))
 			return

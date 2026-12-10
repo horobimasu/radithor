@@ -71,7 +71,7 @@ func (*RunCommand) Exec(ctx *discord.CommandContext, args []string) {
 }
 
 func (*RunCommand) Name() string {
-	return "run"
+	return "run, exec"
 }
 
 func (*RunCommand) Info() string {

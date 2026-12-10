@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math/rand"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"unsafe"
 
@@ -16,23 +17,36 @@ type ProcInfo struct {
 	Pid  uint32
 }
 
-func TerminateProc(pid uint32) error {
+type WindowProcInfo struct {
+	Info  ProcInfo
+	Title string
+}
+
+func GetProcFullPath(pid uint32) (string, error) {
 	handle, err := windows.OpenProcess(
-		windows.PROCESS_TERMINATE|windows.SYNCHRONIZE,
+		windows.PROCESS_QUERY_LIMITED_INFORMATION,
 		false,
 		pid,
 	)
 
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	defer windows.CloseHandle(handle)
 
-	return windows.TerminateProcess(handle, 0)
+	buffer := make([]uint16, windows.MAX_PATH)
+	bufferLen := uint32(len(buffer))
+
+	err = windows.QueryFullProcessImageName(handle, 0, &buffer[0], &bufferLen)
+	if err != nil {
+		return "", err
+	}
+
+	return windows.UTF16ToString(buffer[:bufferLen]), nil
 }
 
-func GetWindowTitlesFromPid(pid uint32) ([]string, error) {
+func GetWindowTitlesFromPid(pid uint32, lowerCase bool) ([]string, error) {
 	var result []string
 
 	err := windows.EnumWindows(syscall.NewCallback(func(handle windows.HWND, _ uintptr) uintptr {
@@ -45,6 +59,10 @@ func GetWindowTitlesFromPid(pid uint32) ([]string, error) {
 
 		title, err := windowsx.GetWindowText(uintptr(handle))
 		if err == nil && title != "" {
+			if lowerCase {
+				title = strings.ToLower(title)
+			}
+
 			result = append(result, title)
 		}
 
@@ -77,6 +95,46 @@ func GetProcNameFromPid(pid uint32) (string, error) {
 	path := windows.UTF16ToString(buffer)
 
 	return filepath.Base(path), nil
+}
+
+func GetAllVisibleProcs() ([]WindowProcInfo, error) {
+	var procs []WindowProcInfo
+
+	err := windows.EnumWindows(syscall.NewCallback(func(handle windows.HWND, _ uintptr) uintptr {
+		visible := windows.IsWindowVisible(handle)
+		if !visible {
+			return 1
+		}
+
+		var pid uint32
+		windows.GetWindowThreadProcessId(windows.HWND(handle), &pid)
+
+		name, err := GetProcFullPath(pid)
+		if err != nil {
+			return 1
+		}
+
+		title, err := windowsx.GetWindowText(uintptr(handle))
+		if err != nil {
+			return 1
+		}
+
+		procs = append(procs, WindowProcInfo{
+			Info: ProcInfo{
+				Pid:  pid,
+				Name: name,
+			},
+			Title: title,
+		})
+
+		return 1
+	}), nil)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return procs, nil
 }
 
 func GetAllRunningProcs() ([]ProcInfo, error) {

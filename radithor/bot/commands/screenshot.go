@@ -37,7 +37,7 @@ func (*ScreenshotCommand) Exec(ctx *discord.CommandContext, args []string) {
 }
 
 func (*ScreenshotCommand) Name() string {
-	return "ss"
+	return "ss, screenshot"
 }
 
 func (*ScreenshotCommand) Info() string {

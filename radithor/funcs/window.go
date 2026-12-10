@@ -3,6 +3,7 @@ package funcs
 import (
 	"errors"
 	"math/rand"
+	"strings"
 	"syscall"
 	"time"
 
@@ -117,7 +118,11 @@ func BounceWindow(handle uintptr, speed float64) error {
 	return nil
 }
 
-func KillWindowsWithClassName(className string) (int, error) {
+func SendCloseMessageToWindowWithClassName(
+	className string,
+	kill bool,
+	caseInsensitive bool,
+) (int, error) {
 	var kills int
 
 	err := windows.EnumWindows(syscall.NewCallback(func(handle windows.HWND, _ uintptr) uintptr {
@@ -128,11 +133,26 @@ func KillWindowsWithClassName(className string) (int, error) {
 			return 1
 		}
 
-		if windows.UTF16ToString(buffer[:copied]) != MSG_BOX_CLASS_NAME {
+		theClassName := windows.UTF16ToString(buffer[:copied])
+
+		if caseInsensitive {
+			theClassName = strings.ToLower(theClassName)
+			className = strings.ToLower(className)
+		}
+
+		if theClassName != className {
 			return 1
 		}
 
-		err = windowsx.PostMessage(uintptr(handle), windowsx.WM_CLOSE, 0, 0)
+		if kill {
+			var pid uint32
+			windows.GetWindowThreadProcessId(windows.HWND(handle), &pid)
+
+			err = TerminateProc(pid)
+		} else {
+			err = windowsx.PostMessage(uintptr(handle), windowsx.WM_CLOSE, 0, 0)
+		}
+
 		if err != nil {
 			return 1
 		}
