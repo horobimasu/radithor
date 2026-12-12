@@ -16,7 +16,7 @@ func (*ProcessCommand) Name() string {
 }
 
 func (*ProcessCommand) Info() string {
-	return "Do things with the clipboard."
+	return "Do things with running processes."
 }
 
 func CreateCommand() *ProcessCommand {

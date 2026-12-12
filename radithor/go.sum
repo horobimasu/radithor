@@ -10,8 +10,12 @@ github.com/horobimasu/gotils v0.0.0-20261114022809-1721b83bb122 h1:ohBYdsIvdr/xw
 github.com/horobimasu/gotils v0.0.0-20261114022809-1721b83bb122/go.mod h1:hcW6+nQG9LKTzAEmQlHvGMD6i94AFT6lskB4aVasiz8=
 github.com/horobimasu/winboard v0.0.0-20261124093734-64c0ed861152 h1:8ODyTLRcqrDSivP+E23heT6buJBAE/SPp/jhz+CNjQk=
 github.com/horobimasu/winboard v0.0.0-20261124093734-64c0ed861152/go.mod h1:EKpTfVEsdWyCK4kL3/Gh8e8GRbPgqiDtjduwjq0XoIQ=
+github.com/horobimasu/wincam v0.0.0-20261124093451-78edcf253df4 h1:oB/boWf2VUWhmGgObnBeG0QB2f7qaWw2r33BY2zcm0w=
+github.com/horobimasu/wincam v0.0.0-20261124093451-78edcf253df4/go.mod h1:gsmmjun0NdjDsVIZ/UXXkmxx2wq2l3J3FRwkyGB0n0I=
 github.com/horobimasu/windowsx v0.0.0-20261126071356-be674c0d94a8 h1:r+1SXBsjQUVhDEup4wlEvfJOtqX5rj/jnouwJKNtyio=
 github.com/horobimasu/windowsx v0.0.0-20261126071356-be674c0d94a8/go.mod h1:O/AMegWY/eSD3ecbMxk7tn9LxIDMhW1Md1hjhD1/SLs=
+github.com/horobimasu/windowsx v0.0.0-20261212060215-12be357dfc68 h1:SNDjClt7ZzFg7tprOmB6PQFoOIZRyG6zVzkRo4OaC0U=
+github.com/horobimasu/windowsx v0.0.0-20261212060215-12be357dfc68/go.mod h1:O/AMegWY/eSD3ecbMxk7tn9LxIDMhW1Md1hjhD1/SLs=
 github.com/jezek/xgb v1.1.1 h1:bE/r8ZZtSv7l9gk6nU0mYx51aXrvnyb44892TwSaqS4=
 github.com/jezek/xgb v1.1.1/go.mod h1:nrhwO0FX/enq75I7Y7G8iN1ubpSGZEiA3v9e9GyRFlk=
 github.com/kbinani/screenshot v0.0.0-20250624051815-089614a94018 h1:NQYgMY188uWrS+E/7xMVpydsI48PMHcc7SfR4OxkDF4=

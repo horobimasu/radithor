@@ -13,11 +13,12 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// .upload <file path>
-// .upload dir
-//   - attempt upload
-//   - upload in chunks
 func (*UploadCommand) Exec(ctx *discord.CommandContext, args []string) {
+	if len(args) < 1 {
+		ctx.ReplyMsg("You need to provide the path of the file to upload.")
+		return
+	}
+
 	toUpload := strings.Join(args, " ")
 	toUpload = gotils.ExpandPath(toUpload)
 

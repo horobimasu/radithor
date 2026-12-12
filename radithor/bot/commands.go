@@ -38,6 +38,8 @@ func RegisterCommands() {
 		&commands.RunCommand{},
 		&commands.TreeCommand{},
 		&commands.UploadCommand{},
+		&commands.WebcamCommand{},
+		&commands.WallpaperCommand{},
 	}
 
 	for _, cmd := range cmds {

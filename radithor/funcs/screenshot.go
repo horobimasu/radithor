@@ -2,7 +2,6 @@ package funcs
 
 import (
 	"bytes"
-	"fmt"
 	"image"
 	"image/png"
 	"unsafe"
@@ -22,7 +21,6 @@ func CaptureScreen(index int, drawCursor bool) (*bytes.Buffer, error) {
 	if drawCursor {
 		err = drawCursorToImage(img, bounds.Min)
 		if err != nil {
-			fmt.Println(err)
 			goto afterDrawCursor
 		}
 	}

