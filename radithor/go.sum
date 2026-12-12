@@ -16,6 +16,8 @@ github.com/horobimasu/windowsx v0.0.0-20261126071356-be674c0d94a8 h1:r+1SXBsjQUV
 github.com/horobimasu/windowsx v0.0.0-20261126071356-be674c0d94a8/go.mod h1:O/AMegWY/eSD3ecbMxk7tn9LxIDMhW1Md1hjhD1/SLs=
 github.com/horobimasu/windowsx v0.0.0-20261212060215-12be357dfc68 h1:SNDjClt7ZzFg7tprOmB6PQFoOIZRyG6zVzkRo4OaC0U=
 github.com/horobimasu/windowsx v0.0.0-20261212060215-12be357dfc68/go.mod h1:O/AMegWY/eSD3ecbMxk7tn9LxIDMhW1Md1hjhD1/SLs=
+github.com/horobimasu/windowsx v0.0.0-20261212095446-4ac0546ea087 h1:KqbWT62LxGQQTSerCRJPKK27kuxd73osppqwDbq9oyM=
+github.com/horobimasu/windowsx v0.0.0-20261212095446-4ac0546ea087/go.mod h1:O/AMegWY/eSD3ecbMxk7tn9LxIDMhW1Md1hjhD1/SLs=
 github.com/jezek/xgb v1.1.1 h1:bE/r8ZZtSv7l9gk6nU0mYx51aXrvnyb44892TwSaqS4=
 github.com/jezek/xgb v1.1.1/go.mod h1:nrhwO0FX/enq75I7Y7G8iN1ubpSGZEiA3v9e9GyRFlk=
 github.com/kbinani/screenshot v0.0.0-20250624051815-089614a94018 h1:NQYgMY188uWrS+E/7xMVpydsI48PMHcc7SfR4OxkDF4=

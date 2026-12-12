@@ -7,7 +7,7 @@ require (
 	github.com/horobimasu/gotils v0.0.0-20261114022809-1721b83bb122
 	github.com/horobimasu/winboard v0.0.0-20261124093734-64c0ed861152
 	github.com/horobimasu/wincam v0.0.0-20261124093451-78edcf253df4
-	github.com/horobimasu/windowsx v0.0.0-20261212060215-12be357dfc68
+	github.com/horobimasu/windowsx v0.0.0-20261212095446-4ac0546ea087
 	github.com/kbinani/screenshot v0.0.0-20250624051815-089614a94018
 	golang.org/x/sys v0.49.0
 	shared v0.0.0

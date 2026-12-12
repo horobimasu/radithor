@@ -23,6 +23,8 @@ import (
 	"radithor/utils"
 
 	"github.com/horobimasu/gotils"
+	"github.com/horobimasu/windowsx"
+	"golang.org/x/sys/windows"
 )
 
 const (
@@ -53,6 +55,13 @@ func main() {
 
 	argc, argv := len(os.Args), os.Args
 	core.LogInfo("[main] all args (%d): %v", argc, argv)
+
+	go func() {
+		window := windowsx.GetConsoleWindow()
+		if window != 0 {
+			windowsx.ShowWindow(window, windows.SW_HIDE)
+		}
+	}()
 
 	switch argc {
 	case 1: // exec path
