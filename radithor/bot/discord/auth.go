@@ -74,12 +74,22 @@ func InitWhitelistedUsers(ses *discordgo.Session, serverId string) error {
 }
 
 func CheckCanRunCommand(user *discordgo.User) (bool, string) { // if the user can run the command, the message
-	if user.ID != serverOwner && store.DEBUG_MODE_ENABLED && store.DEBUG_MODE_ONLY_LET_OWNER_RUN_COMMANDS {
+	isOwner := serverOwner != "" && user.ID == serverOwner
+
+	if store.DEBUG_MODE_ENABLED && store.DEBUG_MODE_ONLY_LET_OWNER_RUN_COMMANDS {
+		if isOwner {
+			return true, ""
+		}
+
 		return false, "Only the server owner can run commands in debug mode."
 	}
 
-	if FailedToInit && user.ID != serverOwner {
-		return false, "Only the server ownder can run commands right now as whitelisted user data has failed to load."
+	if FailedToInit {
+		if isOwner {
+			return true, ""
+		}
+
+		return false, "Only the server owner can run commands right now as whitelisted user data has failed to load."
 	}
 
 	if noNeedToCheck {
