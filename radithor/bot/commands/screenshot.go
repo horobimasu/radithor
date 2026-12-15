@@ -1,7 +1,6 @@
 package commands
 
 import (
-	"fmt"
 	"strconv"
 
 	"radithor/bot/discord"
@@ -23,7 +22,7 @@ func (*ScreenshotCommand) Exec(ctx *discord.CommandContext, args []string) {
 
 	pic, err := funcs.CaptureScreen(screen, !utils.HasFlag(args, "nocursor"))
 	if err != nil {
-		ctx.ReplyMsg(fmt.Sprintf("Failed to take screenshot - %v", err))
+		ctx.ReplyMsg("Failed to take screenshot - %v", err)
 		return
 	}
 

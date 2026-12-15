@@ -33,18 +33,18 @@ func update(ctx *discord.CommandContext, args []string) {
 	dstDir := utils.UnwrapQuotes(args)
 	if dstDir == "" {
 		dstDir = os.TempDir()
-		downloadToMsg, _ = ctx.ReplyMsg(fmt.Sprintf("No directory provided, downloading to: `%s`", dstDir))
+		downloadToMsg, _ = ctx.ReplyMsg("No directory provided, downloading to: `%s`", dstDir)
 	} else {
 		info, err := os.Stat(dstDir)
 		if err != nil {
 			ctx.DeleteMsg(downloadToMsg.ID)
-			ctx.ReplyMsg(fmt.Sprintf("Failed to get info on `%s` - %v", dstDir, err))
+			ctx.ReplyMsg("Failed to get info on `%s` - %v", dstDir, err)
 			return
 		}
 
 		if !info.IsDir() {
 			ctx.DeleteMsg(downloadToMsg.ID)
-			ctx.ReplyMsg(fmt.Sprintf("Path `%s` is not a directory", dstDir))
+			ctx.ReplyMsg("Path `%s` is not a directory", dstDir)
 			return
 		}
 	}
@@ -80,7 +80,7 @@ func update(ctx *discord.CommandContext, args []string) {
 	ctx.DeleteMsg(downloadToMsg.ID)
 	ctx.DeleteMsg(downloadingMsg.ID)
 
-	ctx.ReplyMsg(fmt.Sprintf("Downloaded to: `%s`", updatedRadithorPath))
+	ctx.ReplyMsg("Downloaded to: `%s`", updatedRadithorPath)
 
 	core.RemoveMutex()
 
@@ -100,7 +100,7 @@ func update(ctx *discord.CommandContext, args []string) {
 		ctx.DeleteMsg(downloadToMsg.ID)
 		ctx.DeleteMsg(downloadingMsg.ID)
 
-		ctx.ReplyMsg(fmt.Sprintf("Failed to write update script - %v", err))
+		ctx.ReplyMsg("Failed to write update script - %v", err)
 		return
 	}
 

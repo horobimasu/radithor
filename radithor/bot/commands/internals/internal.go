@@ -27,6 +27,7 @@ func CreateCommand() *InternalCommand {
 	cmd := &InternalCommand{}
 	cmd.AddFlag("listDiskFiles", "List all disk files.", listDiskFiles)
 	cmd.AddFlag("getConfig", "Gets the persistent config.", getConfig)
+	cmd.AddFlag("setConfig", "Sets a persistent config setting.", setConfig)
 	cmd.AddFlag("isDebugMode", "Check the status of debug mode.", isDebugMode)
 	cmd.AddFlag("fingerprint", "Gets the unhashed and hashed device fingerprint.", fingerprint)
 

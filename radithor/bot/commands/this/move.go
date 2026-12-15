@@ -1,8 +1,6 @@
 package commands_this
 
 import (
-	"fmt"
-
 	"radithor/bot/discord"
 	"radithor/core/core_funcs"
 	"radithor/utils"
@@ -26,12 +24,12 @@ func move(ctx *discord.CommandContext, args []string) {
 	err := core_funcs.Relocate(newPath, &relocatedTo, triggerRelocation)
 	if err != nil {
 		ctx.DeleteMsg(msg.ID)
-		ctx.ReplyMsg(fmt.Sprintf("Failed to relocate - %v", err))
+		ctx.ReplyMsg("Failed to relocate - %v", err)
 		return
 	}
 
 	ctx.DeleteMsg(msg.ID)
-	ctx.ReplyMsg(fmt.Sprintf("Relocating to `%s`", relocatedTo))
+	ctx.ReplyMsg("Relocating to `%s`", relocatedTo)
 
 	close(triggerRelocation)
 }

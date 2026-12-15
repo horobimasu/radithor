@@ -4,7 +4,7 @@ go 1.27.3
 
 require (
 	github.com/bwmarrin/discordgo v0.29.0
-	github.com/horobimasu/gotils v0.0.0-20261114022809-1721b83bb122
+	github.com/horobimasu/gotils v0.0.0-20261215063439-4206c64fb407
 	github.com/horobimasu/winboard v0.0.0-20261124093734-64c0ed861152
 	github.com/horobimasu/wincam v0.0.0-20261124093451-78edcf253df4
 	github.com/horobimasu/windowsx v0.0.0-20261212095446-4ac0546ea087

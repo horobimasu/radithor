@@ -23,23 +23,23 @@ func (*DownloadCommand) Exec(ctx *discord.CommandContext, args []string) {
 	dstDir := utils.UnwrapQuotes(args)
 	if dstDir == "" {
 		dstDir = os.TempDir()
-		downloadToMsg, _ = ctx.ReplyMsg(fmt.Sprintf("No directory provided, downloading to: `%s`.", dstDir))
+		downloadToMsg, _ = ctx.ReplyMsg("No directory provided, downloading to: `%s`.", dstDir)
 	} else {
 		info, err := os.Stat(dstDir)
 		if err != nil {
 			ctx.DeleteMsg(downloadToMsg.ID)
-			ctx.ReplyMsg(fmt.Sprintf("Failed to get info on `%s` - %v", dstDir, err))
+			ctx.ReplyMsg("Failed to get info on `%s` - %v", dstDir, err)
 			return
 		}
 
 		if !info.IsDir() {
 			ctx.DeleteMsg(downloadToMsg.ID)
-			ctx.ReplyMsg(fmt.Sprintf("Path `%s` is not a directory.", dstDir))
+			ctx.ReplyMsg("Path `%s` is not a directory.", dstDir)
 			return
 		}
 	}
 
-	downloadMsg, _ := ctx.ReplyMsg(fmt.Sprintf("Downloading %d file(s)...", len(urls)))
+	downloadMsg, _ := ctx.ReplyMsg("Downloading %d file(s)...", len(urls))
 
 	for _, url := range urls {
 		progressStream := utils.DownloadFileWithProgress(url, dstDir)
@@ -70,11 +70,11 @@ func (*DownloadCommand) Exec(ctx *discord.CommandContext, args []string) {
 		}
 
 		if err != nil {
-			ctx.ReplyMsg(fmt.Sprintf("Failed to download `%s` - %v", fileName, err))
+			ctx.ReplyMsg("Failed to download `%s` - %v", fileName, err)
 			continue
 		}
 
-		ctx.ReplyMsg(fmt.Sprintf("Downloaded `%s` to: `%s`.", fileName, path))
+		ctx.ReplyMsg("Downloaded `%s` to: `%s`.", fileName, path)
 	}
 
 	ctx.DeleteMsg(downloadToMsg.ID)

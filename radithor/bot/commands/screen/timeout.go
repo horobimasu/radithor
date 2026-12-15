@@ -1,7 +1,6 @@
 package commands_screen
 
 import (
-	"fmt"
 	"strconv"
 
 	"radithor/bot/discord"
@@ -16,7 +15,7 @@ func timeout(ctx *discord.CommandContext, args []string) {
 
 	timeout, err := strconv.Atoi(args[0])
 	if err != nil {
-		ctx.ReplyMsg(fmt.Sprintf("Failed to parse number - %v", err))
+		ctx.ReplyMsg("Failed to parse number - %v", err)
 		return
 	}
 
@@ -27,7 +26,7 @@ func timeout(ctx *discord.CommandContext, args []string) {
 
 	err = funcs.SetScreenTimeout(uint32(timeout))
 	if err != nil {
-		ctx.ReplyMsg(fmt.Sprintf("Failed to set screen timeout - %v", err))
+		ctx.ReplyMsg("Failed to set screen timeout - %v", err)
 		return
 	}
 

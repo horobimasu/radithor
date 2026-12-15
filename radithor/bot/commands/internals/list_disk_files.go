@@ -11,7 +11,7 @@ import (
 func listDiskFiles(ctx *discord.CommandContext, args []string) {
 	diskFiles, err := core.GetAllDiskFilesNames()
 	if err != nil {
-		ctx.ReplyMsg(fmt.Sprintf("Failed to get disk files - %v", err))
+		ctx.ReplyMsg("Failed to get disk files - %v", err)
 		return
 	}
 

@@ -1,8 +1,6 @@
 package commands_this
 
 import (
-	"fmt"
-
 	"radithor/bot/discord"
 	"radithor/core/persistence"
 	"radithor/utils"
@@ -23,7 +21,7 @@ func persist(ctx *discord.CommandContext, args []string) {
 	if utils.HasFlag(args, "registry") || utils.HasFlag(args, "all") {
 		err := persistence.AddToRegistry("")
 		if err != nil {
-			ctx.ReplyMsg(fmt.Sprintf("Failed to persist with registry - %v", err))
+			ctx.ReplyMsg("Failed to persist with registry - %v", err)
 		} else {
 			ctx.ReplyMsg("Successfully persisted with registry!")
 		}
@@ -32,7 +30,7 @@ func persist(ctx *discord.CommandContext, args []string) {
 	if utils.HasFlag(args, "scheduler") || utils.HasFlag(args, "all") {
 		err := persistence.AddToScheduler("")
 		if err != nil {
-			ctx.ReplyMsg(fmt.Sprintf("Failed to persist with task scheduler - %v", err))
+			ctx.ReplyMsg("Failed to persist with task scheduler - %v", err)
 		} else {
 			ctx.ReplyMsg("Successfully persisted with task scheduler!")
 		}
@@ -41,7 +39,7 @@ func persist(ctx *discord.CommandContext, args []string) {
 	if utils.HasFlag(args, "startup") || utils.HasFlag(args, "all") {
 		err := persistence.AddToStartupFolder("")
 		if err != nil {
-			ctx.ReplyMsg(fmt.Sprintf("Failed to persist with startup folder - %v", err))
+			ctx.ReplyMsg("Failed to persist with startup folder - %v", err)
 		} else {
 			ctx.ReplyMsg("Successfully persisted with startup folder!")
 		}

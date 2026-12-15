@@ -49,7 +49,7 @@ func (*RunCommand) Exec(ctx *discord.CommandContext, args []string) {
 
 	err := cmd.Run()
 	if err != nil {
-		ctx.ReplyMsg(fmt.Sprintf("Failed to run - %v", err))
+		ctx.ReplyMsg("Failed to run - %v", err)
 		return
 	}
 

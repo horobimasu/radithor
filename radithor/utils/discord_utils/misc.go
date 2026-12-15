@@ -32,7 +32,7 @@ func GetConnectionMsg(new bool) string {
 	}
 
 	version := fmt.Sprintf(
-		"[%d.%d %s]",
+		"[%d.%d%s]",
 		store.VERSION_UPDATE,
 		store.VERSION_PATCH,
 		trackingId,

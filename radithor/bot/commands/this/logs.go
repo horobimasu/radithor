@@ -2,7 +2,6 @@ package commands_this
 
 import (
 	"bytes"
-	"fmt"
 
 	"radithor/bot/discord"
 	"radithor/core"
@@ -14,7 +13,7 @@ import (
 func logs(ctx *discord.CommandContext, args []string) {
 	file, _, err := core.GetLogsFilePath()
 	if err != nil {
-		ctx.ReplyMsg(fmt.Sprintf("Failed to get the logs file - %v", err))
+		ctx.ReplyMsg("Failed to get the logs file - %v", err)
 		return
 	}
 

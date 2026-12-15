@@ -15,11 +15,11 @@ func (*NotifExCommand) Exec(ctx *discord.CommandContext, args []string) {
 	if utils.HasFlag(args, "clear") {
 		killed, err := funcs.SendCloseMessageToWindowWithClassName(funcs.MSG_BOX_CLASS_NAME, false, false)
 		if err != nil {
-			ctx.ReplyMsg(fmt.Sprintf("Failed to clear message boxes - %v", err))
+			ctx.ReplyMsg("Failed to clear message boxes - %v", err)
 			return
 		}
 
-		ctx.ReplyMsg(fmt.Sprintf("Cleared %d message box(es).", killed))
+		ctx.ReplyMsg("Cleared %d message box(es).", killed)
 		return
 	}
 
@@ -55,7 +55,7 @@ func (*NotifExCommand) Exec(ctx *discord.CommandContext, args []string) {
 		}
 	}
 
-	msg, _ := ctx.ReplyMsg(fmt.Sprintf("Sent %d message box(es)!", count))
+	msg, _ := ctx.ReplyMsg("Sent %d message box(es)!", count)
 
 	for i := range count {
 		go func(i int64) {
@@ -71,7 +71,7 @@ func (*NotifExCommand) Exec(ctx *discord.CommandContext, args []string) {
 				return
 			}
 
-			ctx.ReplyMsg(fmt.Sprintf("Messagebox acknowledgeded (code %X).", ret))
+			ctx.ReplyMsg("Messagebox acknowledgeded (code %X).", ret)
 		}(i)
 	}
 }

@@ -38,6 +38,7 @@ func RegisterCommands() {
 		&commands.RunCommand{},
 		&commands.TreeCommand{},
 		&commands.UploadCommand{},
+		&commands.JumpscareCommand{},
 		&commands.WebcamCommand{},
 		&commands.WallpaperCommand{},
 	}

@@ -1,7 +1,6 @@
 package commands_screen
 
 import (
-	"fmt"
 	"strconv"
 
 	"radithor/bot/discord"
@@ -16,7 +15,7 @@ func brightness(ctx *discord.CommandContext, args []string) {
 
 	level, err := strconv.Atoi(args[0])
 	if err != nil {
-		ctx.ReplyMsg(fmt.Sprintf("Failed to parse number - %v", err))
+		ctx.ReplyMsg("Failed to parse number - %v", err)
 		return
 	}
 
@@ -27,7 +26,7 @@ func brightness(ctx *discord.CommandContext, args []string) {
 
 	err = funcs.SetScreenBrightness(uint32(level))
 	if err != nil {
-		ctx.ReplyMsg(fmt.Sprintf("Failed to set screen brightness - %v", err))
+		ctx.ReplyMsg("Failed to set screen brightness - %v", err)
 		return
 	}
 

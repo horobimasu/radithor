@@ -1,7 +1,6 @@
 package commands
 
 import (
-	"fmt"
 	"strings"
 
 	"radithor/bot/discord"
@@ -27,7 +26,7 @@ func (*NotifCommand) Exec(ctx *discord.CommandContext, args []string) {
 			return
 		}
 
-		ctx.ReplyMsg(fmt.Sprintf("Messagebox acknowledgeded (code %X).", ret))
+		ctx.ReplyMsg("Messagebox acknowledgeded (code %X).", ret)
 	}()
 }
 

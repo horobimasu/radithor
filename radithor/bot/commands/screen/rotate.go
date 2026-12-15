@@ -1,7 +1,6 @@
 package commands_screen
 
 import (
-	"fmt"
 	"time"
 
 	"radithor/bot/discord"
@@ -62,7 +61,7 @@ func rotate(ctx *discord.CommandContext, args []string) {
 	}
 
 	if err != nil {
-		ctx.ReplyMsg(fmt.Sprintf("Failed to rotate screen - %v", err))
+		ctx.ReplyMsg("Failed to rotate screen - %v", err)
 		return
 	}
 
