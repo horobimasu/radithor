@@ -66,7 +66,7 @@ func RegisterConfig(rawConfig []byte) error {
 		return err
 	}
 
-	clear(rawConfig)
+	defer clear(rawConfig)
 
 	configSet = true
 	return nil
@@ -87,7 +87,7 @@ func GetConfigAny[T any](id uint8) T {
 		return thing
 	}
 
-	clear(config)
+	defer clear(config)
 
 	value, _ := data.(T)
 	return value
@@ -104,7 +104,7 @@ func GetConfigString(id uint8) string {
 		return ""
 	}
 
-	clear(config)
+	defer clear(config)
 
 	bytes, correct := data.([]byte)
 	if !correct {
