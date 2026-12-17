@@ -17,14 +17,25 @@ func logs(ctx *discord.CommandContext, args []string) {
 		return
 	}
 
-	data := file.GetData()
+	var logsData []byte
+	defer clear(logsData)
+
+	err = file.WithData(func(data []byte) error {
+		logsData = data
+		return nil
+	})
+
+	if err != nil {
+		ctx.ReplyMsg("Failed to get logs - %v", err)
+		return
+	}
 
 	ctx.SendComplexMsg(&discordgo.MessageSend{
 		Reference: ctx.Message.Reference(),
 		Files: []*discordgo.File{{
 			Name:        "logs.txt",
 			ContentType: "text/plain",
-			Reader:      bytes.NewReader(data),
+			Reader:      bytes.NewReader(logsData),
 		}},
 	})
 

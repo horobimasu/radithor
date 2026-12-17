@@ -33,19 +33,20 @@ func LoadPersistentConfig() error {
 		return err
 	}
 
-	data := file.GetData()
-	if len(data) == 0 {
-		PersistentConfig = persistentConfig{}
-		return nil
-	}
+	err = file.WithData(func(data []byte) error {
+		if len(data) == 0 {
+			PersistentConfig = persistentConfig{}
+			return nil
+		}
 
-	err = json.Unmarshal(data, &PersistentConfig)
+		return json.Unmarshal(data, &PersistentConfig)
+	})
+
 	if err != nil {
 		return err
 	}
 
 	persistentConfigLoaded = true
-
 	return nil
 }
 

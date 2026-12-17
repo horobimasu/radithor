@@ -120,6 +120,10 @@ func StartBot() {
 		}},
 	})
 
+	if store.DEBUG_MODE_ENABLED {
+		bot.ChannelMessageSend(channelId, "THIS BUILD IS IN DEBUG MODE")
+	}
+
 	core.LogInfo("[StartBot] bot started!")
 	select {}
 }

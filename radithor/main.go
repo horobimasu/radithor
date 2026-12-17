@@ -298,6 +298,7 @@ func firstStart(argv []string) {
 	}
 
 	// since for some reason utils.CopyFile() donst delete it
+	// todo, use GetAllDiskFilesNames
 	go func() {
 		oldDir := filepath.Dir(oldFilePath)
 		oldFileName := filepath.Base(oldFilePath)
@@ -345,7 +346,10 @@ func initConfig() error {
 		return err
 	}
 
-	config.RegisterConfig(decryptedRawConfigData)
+	err = config.RegisterConfig(decryptedRawConfigData)
+	if err != nil {
+		return err
+	}
 
 	store.DiskFileDataEncryptionKey = encryptionKeys.DiskFilesKey
 	store.DiskFileDataEncryptionKeySet = true

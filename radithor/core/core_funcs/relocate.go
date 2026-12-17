@@ -76,9 +76,18 @@ func getRelocationsList() ([]string, error) {
 		return nil, err
 	}
 
-	data := file.GetData()
+	var relocations []string
 
-	return strings.Split(string(data), "\n"), nil
+	err = file.WithData(func(data []byte) error {
+		relocations = strings.Split(string(data), "\n")
+		return nil
+	})
+
+	if err != nil {
+		return nil, err
+	}
+
+	return relocations, nil
 }
 
 // todo, if the list is more than 17 lines, remove 12 random lines from the top, keep the 7 most recent ones

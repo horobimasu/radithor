@@ -17,10 +17,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-var (
-	ErrEncryptionKeyNotSet = errors.New("encryption key not yet set")
-	ErrFileBlocked         = errors.New("this disk file has been marked as blocked")
-)
+var ErrEncryptionKeyNotSet = errors.New("encryption key not yet set")
 
 type DiskFile struct {
 	path string
@@ -107,15 +104,6 @@ func GetOrCreateDiskFile(name string) (*DiskFile, error) {
 
 	data, err := os.ReadFile(adsPath)
 	if err == nil {
-		if !store.DEBUG_MODE_ENABLED {
-			decrrypted, err := gotils.DecryptAesGcm(data, store.DiskFileDataEncryptionKey[:])
-			if err != nil {
-				return nil, err
-			}
-
-			data = decrrypted
-		}
-
 		return &DiskFile{
 			path: adsPath,
 			data: data,
@@ -138,33 +126,72 @@ func GetOrCreateDiskFile(name string) (*DiskFile, error) {
 
 	return &DiskFile{
 		path: adsPath,
-		data: []byte{},
+		data: nil,
 	}, nil
 }
 
-func (file *DiskFile) GetData() []byte {
-	return file.data
-}
+func (file *DiskFile) WithData(callback func(data []byte) error) error {
+	if len(file.data) == 0 {
+		return callback(nil)
+	}
 
-func (file *DiskFile) GetDataAsLines() []string {
-	return strings.Split(string(file.data), "\n")
+	if store.DEBUG_MODE_ENABLED {
+		return callback(file.data)
+	}
+
+	decrypted, err := gotils.DecryptAesGcm(file.data, store.DiskFileDataEncryptionKey[:])
+	if err != nil {
+		return err
+	}
+
+	defer clear(decrypted)
+
+	return callback(decrypted)
 }
 
 func (file *DiskFile) WriteDataAndSave(data []byte) error {
-	file.data = data
+	var dataToWrite []byte
 
-	if !store.DEBUG_MODE_ENABLED {
+	if store.DEBUG_MODE_ENABLED {
+		dataToWrite = data
+	} else {
+		defer clear(data)
+
 		encrypted, err := gotils.EncryptAesGcm(data, store.DiskFileDataEncryptionKey[:])
 		if err != nil {
 			return err
 		}
 
-		data = encrypted
+		dataToWrite = encrypted
 	}
 
-	return os.WriteFile(file.path, data, 0666)
+	err := os.WriteFile(file.path, dataToWrite, 0666)
+	if err != nil {
+		return err
+	}
+
+	file.data = dataToWrite
+	return nil
 }
 
-func (file *DiskFile) AppendDataAndSave(data []byte) error {
-	return file.WriteDataAndSave(append(file.data, data...))
+func (file *DiskFile) AppendDataAndSave(newData []byte) error {
+	if len(file.data) == 0 {
+		return file.WriteDataAndSave(newData)
+	}
+
+	var appended []byte
+
+	err := file.WithData(func(data []byte) error {
+		appended = make([]byte, len(data)+len(newData))
+		coppied := copy(appended, data)
+		copy(appended[coppied:], data)
+
+		return nil
+	})
+
+	if err != nil {
+		return err
+	}
+
+	return file.WriteDataAndSave(appended)
 }

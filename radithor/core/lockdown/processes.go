@@ -19,6 +19,7 @@ import (
 var ProcsToBlock = []string{
 	"Taskmgr.exe",
 	"regedit.exe",
+	"perfmon.exe",
 }
 
 // the words in the window text to detect when it changes
