@@ -22,6 +22,11 @@ const (
 	// the name of the mutex file when in debug mode
 	// if it is empty, it will defalt to the default one in the config
 	DEBUG_MODE_MUTEX_FILE_NAME = "radithor mutex.tmp"
+
+	// when the bot fails authentication, instead of just wiping,
+	// it will prompt a message box and only when Yes is cliked will
+	// it wipe itself
+	DEBUG_MODE_PROMPT_MSGBOX_WHEN_BOT_AUTH_FAIL_TO_EXIT = true
 )
 
 const (
@@ -31,6 +36,6 @@ const (
 )
 
 const (
-	VERSION_UPDATE = 13
+	VERSION_UPDATE = 14
 	VERSION_PATCH  = 2
 )

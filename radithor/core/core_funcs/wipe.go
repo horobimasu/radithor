@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"radithor/core"
+	"radithor/core/persistence"
 	"radithor/store"
 
 	"github.com/horobimasu/gotils"
@@ -16,6 +17,8 @@ import (
 
 func Wipe(cipherDrive bool) error {
 	core.LogInfo("[Wipe] reached!")
+
+	persistence.Unpersist()
 
 	var cipherPath string
 

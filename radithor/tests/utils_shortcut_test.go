@@ -4,10 +4,12 @@ import (
 	"testing"
 
 	"radithor/utils"
+
+	"github.com/horobimasu/gotils"
 )
 
 const (
-	_SHORTCUT_PATH   = "%USERPROFILE%\\Desktop\\Test.lnk"
+	_SHORTCUT_PATH   = "%USERPROFILE%\\Desktop\\Test.lnk" // remember the .lnk extension
 	_SHORTCUT_TARGET = "calc.exe"
 )
 
@@ -24,7 +26,7 @@ func TestCreateShortcut(t *testing.T) {
 		return
 	}
 
-	t.Logf("created shortcut")
+	t.Logf("created shortcut: %s", gotils.ExpandPath(_SHORTCUT_PATH))
 }
 
 func TestGetShortcutData(t *testing.T) {

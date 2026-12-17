@@ -16,6 +16,8 @@ import (
 	"shared/config"
 
 	"github.com/bwmarrin/discordgo"
+	"github.com/horobimasu/windowsx"
+	"golang.org/x/sys/windows"
 )
 
 var cmdPrefix = ""
@@ -61,6 +63,23 @@ func StartBot() {
 		errStr := strings.ToLower(err.Error())
 		if strings.Contains(errStr, "authentication failed") { // the token is wrong, there is nothing we can do
 			core.LogError("[StartBot] bot authentication failed, wiping... (%v)", err)
+
+			if store.DEBUG_MODE_ENABLED && store.DEBUG_MODE_PROMPT_MSGBOX_WHEN_BOT_AUTH_FAIL_TO_EXIT {
+				for {
+					ret, _ := funcs.MessageBox(
+						"radithor debug mode",
+						"bot authentication failed, do you want to exit and wipe now?",
+						windows.MB_ICONWARNING|windows.MB_YESNO,
+					)
+
+					if ret != windowsx.IDYES {
+						continue
+					}
+
+					break
+				}
+			}
+
 			core_funcs.Wipe(false)
 		}
 

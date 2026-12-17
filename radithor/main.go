@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -149,10 +148,6 @@ func setup(savedState patch.SavedState) {
 			}
 		} else if useCustomName {
 			newFileName = customName
-
-			if !strings.HasSuffix(newFileName, ".exe") {
-				newFileName = fmt.Sprintf("%s.exe", newFileName)
-			}
 		} else {
 			newFileName = "svchost.exe"
 		}
