@@ -240,7 +240,7 @@ await utils.runCommand('go', [
     '-o', path.join(project.live, 'radithor.bin'),
     '-trimpath',
     '-buildvcs=false',
-    '-ldflags=-s -w -buildid=',
+    '-ldflags=-s -w -H windowsgui -buildid=',
     path.join(project.radithor, 'main.go')
 ], {
     cwd: project.radithor
