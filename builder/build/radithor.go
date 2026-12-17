@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strings"
 
 	"radithor-builder/store"
 	"radithor-builder/utils"
@@ -91,7 +92,30 @@ func GenerateRadithorBuild(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	reqBody["MUTEX_NAME"] = gotils.GenRandomString(14, gotils.CHARSET_ALPHABETIC)
+	reqBody["mutex_name"] = gotils.GenRandomString(14, gotils.CHARSET_ALPHABETIC)
+
+	useCustomName, _ := reqBody["use_custom_name"].(bool)
+	customName := fmt.Sprint(reqBody["custom_name"])
+	persistenceName := fmt.Sprint(reqBody["persistence_name"])
+
+	if useCustomName && !strings.HasSuffix(customName, ".exe") {
+		reqBody["custom_name"] = fmt.Sprintf("%s.exe", customName)
+
+		utils.LogWarning(
+			"added .exe suffix to custom name (%s -> %s)",
+			customName,
+			reqBody["custom_name"],
+		)
+	}
+
+	if len(persistenceName) == 0 {
+		reqBody["persistence_name"] = gotils.GenRandomString(6, gotils.CHARSET_ALPHABETIC)
+
+		utils.LogWarning(
+			"randomized persistence name to %q as it cannot be empty",
+			reqBody["persistence_name"],
+		)
+	}
 
 	var rawConfigIds map[string]uint
 

@@ -1,4 +1,4 @@
 github.com/go-coff/peln v0.5.0 h1:SySMVxGKG0g9SlyYAjuvlcpoBQI7IN/HfOQnThgD4W0=
 github.com/go-coff/peln v0.5.0/go.mod h1:WVNL39VvUhQCcl+riug6K2Eg3rlffFmsyrHVMLUqdcs=
-github.com/horobimasu/gotils v0.0.0-20261118063101-3aadb92f448a h1:deCBaXSSmvF8MtwWTwL080PUf1vJlyq2aMWkSuX9vPk=
-github.com/horobimasu/gotils v0.0.0-20261118063101-3aadb92f448a/go.mod h1:hcW6+nQG9LKTzAEmQlHvGMD6i94AFT6lskB4aVasiz8=
+github.com/horobimasu/gotils v0.0.0-20261215063439-4206c64fb407 h1:yEwQ19CnpG7BWMigBwTr/8fGX2eGtZR6vJ24IdmRPFM=
+github.com/horobimasu/gotils v0.0.0-20261215063439-4206c64fb407/go.mod h1:hcW6+nQG9LKTzAEmQlHvGMD6i94AFT6lskB4aVasiz8=
