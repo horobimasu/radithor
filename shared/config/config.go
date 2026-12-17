@@ -3,13 +3,22 @@ package config
 import (
 	"debug/pe"
 	"errors"
+	"shared"
 
 	"github.com/horobimasu/gotils"
 )
 
-var ErrNoConfig = errors.New("config does not exist")
+var (
+	ErrNoConfig         = errors.New("config does not exist")
+	ErrConfigAlreadySet = errors.New("config already set")
+)
 
-var DecryptedConfigData = []byte{}
+var (
+	loadedConfigData          = []byte{}
+	loadedConfigEncryptionKey = []byte{}
+)
+
+var configSet bool
 
 func GetAndDecryptConfig(
 	execFilePath string,
@@ -40,8 +49,27 @@ func GetAndDecryptConfig(
 	return gotils.DecryptAesGcm(data, encryptionKey)
 }
 
-func RegisterConfig(rawConfig []byte) {
-	DecryptedConfigData = rawConfig
+func RegisterConfig(rawConfig []byte) error {
+	if configSet {
+		return ErrConfigAlreadySet
+	}
+
+	var err error
+
+	loadedConfigEncryptionKey, err = gotils.GenRandomBytes(shared.ENCRYPTION_KEY_LEN)
+	if err != nil {
+		return err
+	}
+
+	loadedConfigData, err = gotils.EncryptAesGcm(rawConfig, loadedConfigEncryptionKey)
+	if err != nil {
+		return err
+	}
+
+	clear(rawConfig)
+
+	configSet = true
+	return nil
 }
 
 // we are just gonna assume that it is set
@@ -49,20 +77,34 @@ func RegisterConfig(rawConfig []byte) {
 func GetConfigAny[T any](id uint8) T {
 	var thing T
 
-	data, found := GetConfigRaw(DecryptedConfigData, id)
+	config, err := gotils.DecryptAesGcm(loadedConfigData, loadedConfigEncryptionKey)
+	if err != nil {
+		return thing
+	}
+
+	data, found := GetConfigRaw(config, id)
 	if !found {
 		return thing
 	}
+
+	clear(config)
 
 	value, _ := data.(T)
 	return value
 }
 
 func GetConfigString(id uint8) string {
-	data, found := GetConfigRaw(DecryptedConfigData, id)
+	config, err := gotils.DecryptAesGcm(loadedConfigData, loadedConfigEncryptionKey)
+	if err != nil {
+		return ""
+	}
+
+	data, found := GetConfigRaw(config, id)
 	if !found {
 		return ""
 	}
+
+	clear(config)
 
 	bytes, correct := data.([]byte)
 	if !correct {
