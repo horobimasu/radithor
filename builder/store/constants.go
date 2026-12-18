@@ -8,5 +8,5 @@ const (
 
 const (
 	SERVER_VERSION = "4.0"
-	SITE_VERSION   = "2.1"
+	SITE_VERSION   = "3.1"
 )

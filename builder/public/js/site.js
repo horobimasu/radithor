@@ -9,6 +9,26 @@ const tabs = document.querySelectorAll('.tab-button');
 const contents = document.querySelectorAll('.content');
 
 export default {
+    setDisabled(config, box, input) {
+        if (!config.disabled) return;
+
+        box.style.position = 'relative';
+
+        if (Array.isArray(input)) {
+            input.forEach((theInput) => {
+                theInput.disabled = true;
+            });
+        } else {
+            input.disabled = true;
+        }
+
+        const overlay = document.createElement('div');
+        overlay.className = 'item-disabler';
+        overlay.textContent = 'This feature is currently not yet implemented or is broken.';
+
+        box.appendChild(overlay);
+    },
+
     createCheckbox(config) {
         const box = document.createElement('div');
         box.className = 'box';
@@ -35,6 +55,8 @@ export default {
 
         box.appendChild(title);
         box.appendChild(desc);
+
+        this.setDisabled(config, box, input);
 
         return box;
     },
@@ -78,6 +100,63 @@ export default {
         box.appendChild(desc);
         box.appendChild(container);
 
+        this.setDisabled(config, box, input);
+
+        return box;
+    },
+
+    createCheckedTextbox(config) {
+        const box = document.createElement('div');
+        box.className = 'box';
+
+        const title = document.createElement('div');
+        title.className = 'title';
+
+        const name = config.name.split(' | ');
+        const mainId = name[0].toLowerCase().replaceAll(' ', '_');
+        const textboxId = name[1]?.toLowerCase().replaceAll(' ', '_');
+
+        const id = config.name.split(' | ');
+        console.log(id);
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.id = config.id || mainId;
+        checkbox.checked = config.value ?? false;
+
+        const label = document.createElement('label');
+        label.innerHTML = `<strong>${name[0]}</strong>`;
+
+        title.appendChild(checkbox);
+        title.appendChild(label);
+
+        const desc = document.createElement('div');
+        desc.className = 'desc';
+        desc.textContent = config.info;
+
+        const container = document.createElement('div');
+        container.className = 'input-container';
+
+        const input = document.createElement('input');
+        input.className = 'input';
+        input.id = config.textId || textboxId;
+        input.type = 'text';
+        input.value = config.textValue ?? '';
+
+        if (config.attributes) {
+            for (const [key, val] of Object.entries(config.attributes)) {
+                input.setAttribute(key, val);
+            }
+        }
+
+        container.appendChild(input);
+
+        box.appendChild(title);
+        box.appendChild(desc);
+        box.appendChild(container);
+
+        this.setDisabled(config, box, [checkbox, input]);
+
         return box;
     },
 
@@ -120,6 +199,8 @@ export default {
         box.appendChild(title);
         box.appendChild(desc);
         box.appendChild(container);
+
+        this.setDisabled(config, box, input);
 
         return box;
     },
@@ -187,6 +268,8 @@ export default {
         box.appendChild(desc);
         box.appendChild(container);
 
+        this.setDisabled(config, box, [value, slider]);
+
         return box;
     },
 
@@ -207,6 +290,9 @@ export default {
 
             case 'text':
                 return this.createTextbox(config);
+
+            case 'checked-textbox':
+                return this.createCheckedTextbox(config);
 
             case 'slider':
                 return this.createSlider(config);
