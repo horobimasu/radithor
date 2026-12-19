@@ -155,7 +155,7 @@
         },
         {
             "name": "Randomize persistence names",
-            "info": "Randomizes the persistence names for all persistence methods to a 7 character string. This has priority over \"Persistence name\".",
+            "info": "Randomizes the persistence names for all persistence methods to a 7 character string. This has priority over \"Persistence name\". The names provided for each persistence method has priotity over this.",
             "type": "checkbox"
         },
         {
@@ -175,13 +175,13 @@
             "type": "separator"
         },
         {
-            "name": "Task scheduler | Task scheduler name",
-            "info": "Uses the Task Scheduler, It will start Radithor continuously after that every 8 minutes.",
+            "name": "Registry | Registry name",
+            "info": "Uses the Run key in the Registry, It will also enable itself if it was disabled from task manager.",
             "type": "checked-textbox"
         },
         {
-            "name": "Registry | Registry name",
-            "info": "Uses the Run key in the Registry, It will also enable itself if it was disabled from task manager.",
+            "name": "Task scheduler | Task scheduler name",
+            "info": "Uses the Task Scheduler, It will start Radithor continuously after that every 8 minutes.",
             "type": "checked-textbox"
         },
         {
