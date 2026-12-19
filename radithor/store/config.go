@@ -17,7 +17,7 @@ const ( // LIVE_BUILDER_CONFIG_IDS
 	RANDOMIZE_NAME               uint8 = 11
 	USE_ALTERNATE_DATA_STREAM    uint8 = 12
 	CUSTOM_ALTERNATE_DATA_STREAM uint8 = 13
-	HIDE_RADITHOR_FILE           uint8 = 14 // todo
+	HIDE_RADITHOR_FILE           uint8 = 14
 
 	// options
 	REQUIRE_ADMIN          uint8 = 15
@@ -32,11 +32,15 @@ const ( // LIVE_BUILDER_CONFIG_IDS
 
 	// persistence
 	PERSISTENCE_NAME                      uint8 = 24
+	RANDOMIZE_PERSISTENCE_NAMES           uint8 = 37
 	CLONE_PERSISTENCE_FILE_LOCATION       uint8 = 25 // todo
 	ENSURE_DIFFERENT_PERSISTENCE_LOCATION uint8 = 26 // todo
 	TASK_SCHEDULER                        uint8 = 27
 	REGISTRY                              uint8 = 28
 	STARTUP_FOLDER                        uint8 = 29
+	TASK_SCHEDULER_NAME                   uint8 = 34
+	REGISTRY_NAME                         uint8 = 35
+	STARTUP_FOLDER_NAME                   uint8 = 36
 
 	// advanced
 	WHITELISTED_OPERATOR_IDS          uint8 = 30

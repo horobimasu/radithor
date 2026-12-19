@@ -18,8 +18,9 @@ type ProcInfo struct {
 }
 
 type WindowProcInfo struct {
-	Info  ProcInfo
-	Title string
+	Info   ProcInfo
+	Title  string
+	Handle uintptr
 }
 
 func GetProcFullPath(pid uint32) (string, error) {
@@ -124,7 +125,8 @@ func GetAllVisibleProcs() ([]WindowProcInfo, error) {
 				Pid:  pid,
 				Name: name,
 			},
-			Title: title,
+			Title:  title,
+			Handle: uintptr(handle),
 		})
 
 		return 1

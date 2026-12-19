@@ -41,6 +41,7 @@ func RegisterCommands() {
 		&commands.JumpscareCommand{},
 		&commands.WebcamCommand{},
 		&commands.WallpaperCommand{},
+		&commands.MicrophoneCommand{},
 	}
 
 	for _, cmd := range cmds {

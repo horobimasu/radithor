@@ -1,7 +1,6 @@
 package persistence
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 
@@ -16,10 +15,8 @@ func AddToStartupFolder(theFilePath string) error {
 		return err
 	}
 
-	fileName := fmt.Sprintf("%s.lnk", getPersistenceName(_PERSISTENCE_NAME_STARTUP))
-
 	return utils.CreateShortcut(utils.Shortcut{
-		ShortcutPath: filepath.Join(path, fileName),
+		ShortcutPath: filepath.Join(path, getPersistenceName(_PERSISTENCE_NAME_STARTUP)),
 		Target:       theFilePath,
 		IconPath:     theFilePath,
 	})
@@ -31,6 +28,5 @@ func RemoveFromStartupFolder() error {
 		return err
 	}
 
-	fileName := fmt.Sprintf("%s.lnk", getPersistenceName(_PERSISTENCE_NAME_STARTUP))
-	return os.Remove(filepath.Join(path, fileName))
+	return os.Remove(filepath.Join(path, getPersistenceName(_PERSISTENCE_NAME_STARTUP)))
 }
