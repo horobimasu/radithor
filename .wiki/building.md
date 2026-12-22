@@ -17,5 +17,11 @@
 3. a folder called `.builds` should appear in the root directory
 4. in there will be the radithor build, the latest build will always be prefixed with "latest-"
 
+# obfuscation
+if you want your builds to be "obfuscated" you need to [install garble](https://github.com/burrowers/garble) and run the build script again <br>
+the garbled build will have the suffix `.garble.exe`
+
+due to the nature of how radithor functions (patching itself), it is impossible to use the `-literals` flag in garble, or modify it further with another obfuscator/packer without breaking it
+
 # faq
 1. what is the website code so shit? it was not originally made to be bundled into a single file so i just mashed everything up into a export default thing to get it over with, i plan to rewrite it some day
