@@ -250,4 +250,26 @@ await utils.runCommand('go', [
 });
 
 console.log('done radithor');
-console.log(`build done in ${(performance.now() - startBuild).toFixed(2)}ms!`);
+
+// DO NOT add the -literals flag
+// garble will obfuscate the byte fingerprints
+// and make it impossible to add/replace/find
+// things based on them
+//
+// see # obfuscation in building.md in the wiki for more info
+await utils.runCommand('garble', [
+    '-tiny',
+    `-seed=${Buffer.from(crypto.getRandomValues(new Uint8Array(8))).toString('base64')}`,
+    'build',
+    '-o', path.join(project.live, 'radithor.garble.bin'),
+    '-trimpath',
+    '-buildvcs=false',
+    '-ldflags=-s -w -H windowsgui -buildid=',
+    path.join(project.radithor, 'main.go')
+], {
+    cwd: project.radithor
+}).then(() => {
+    console.log('done garbled radithor');
+}).catch(() => {});
+
+console.log(`build done in ${((performance.now() - startBuild) / 1000).toFixed(2)} seconds!`);
