@@ -3,10 +3,12 @@ package store
 const (
 	PORT = "1918"
 
-	DEBUG = true
+	DEBUG = false
+
+	DONT_LOG_BUILD_INFO = false
 )
 
 const (
-	SERVER_VERSION = "4.0"
-	SITE_VERSION   = "3.1"
+	SERVER_VERSION = "5.0"
+	SITE_VERSION   = "4.1"
 )

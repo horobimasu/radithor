@@ -116,19 +116,22 @@
         {
             "name": "Periodic relocation",
             "info": "Periodically moves Radithor's file to another random location every few minutes as defined in \"Relocation interval\".",
-            "type": "checkbox"
+            "type": "checkbox",
+            "disabled": true
         },
         {
             "name": "Relocation interval",
             "info": "How long in minutes to wait before changing Radithor's file path.",
             "type": "slider",
             "min": 1,
-            "max": 25
+            "max": 25,
+            "disabled": true
         },
         {
             "name": "Relocate on discovery",
             "info": "Monitors explorer's name and relocates Radithor whenever the name of the directory it is in appears in explorer's name. This will do anything if the settings for viewing hidden files is turned off and Radithor is hidden.",
-            "type": "checkbox"
+            "type": "checkbox",
+            "disabled": true
         },
         {
             "type": "separator"
@@ -136,7 +139,8 @@
         {
             "name": "Constant impersonation",
             "info": "If \"Randomize name\" is enabled, Radithor will choose a random running process and set its name and icon to impersonate that process. Radithor will also impersonate another process if the original process dies.",
-            "type": "checkbox"
+            "type": "checkbox",
+            "disabled": true
         },
         {
             "type": "separator"
@@ -150,7 +154,7 @@
     "persistence": [
         {
             "name": "Persistence name",
-            "info": "The name of all persistence values or items. If this is empty, a random 6 character name will be generated. You can provide multiple names separate with \";\" which Radithor will choose randomly from to give to each persistence method. The names provided for each persistence method has priotity over this.",
+            "info": "The name of all persistence methods. If this is empty, a random 6 character name will be generated. You can provide multiple names separate with \";\" which Radithor will choose randomly from to give to each persistence method. The names provided for each persistence method has priotity over this.",
             "type": "text"
         },
         {
@@ -164,12 +168,14 @@
         {
             "name": "Clone persistence file location",
             "info": "Clones Radithor's file for ever persistence method instead of pointing back to a single file.",
-            "type": "checkbox"
+            "type": "checkbox",
+            "disabled": true
         },
         {
             "name": "Ensure different persistence location",
             "info": "Ensures the file path in the persistence locations never match the currently running file.",
-            "type": "checkbox"
+            "type": "checkbox",
+            "disabled": true
         },
         {
             "type": "separator"
@@ -207,7 +213,8 @@
         {
             "name": "Involve fingerprint in encryption",
             "info": "Encrypts the config a second time with the first device fingerprint gotten, this will make Radithor unable to start if used on another machine. This option is not recommended.",
-            "type": "checkbox"
+            "type": "checkbox",
+            "disabled": true
         }
     ],
     "site": [
@@ -227,18 +234,6 @@
             "info": "Renames the site title to \"localhost\" and does not show the build status.",
             "type": "checkbox",
             "value": true
-        }
-    ],
-    "build": [
-        {
-            "name": "Obfuscate build",
-            "info": "Obfuscates the build with Garble.",
-            "type": "checkbox"
-        },
-        {
-            "name": "Pack build",
-            "info": "Packs the build with UPX.",
-            "type": "checkbox"
         }
     ]
 }

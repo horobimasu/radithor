@@ -117,7 +117,6 @@ export default {
         const textboxId = name[1]?.toLowerCase().replaceAll(' ', '_');
 
         const id = config.name.split(' | ');
-        console.log(id);
 
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';

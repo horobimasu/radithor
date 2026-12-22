@@ -11,7 +11,8 @@ var (
 	BuilderFilePath = ""
 	BuilderDirPath  = ""
 
-	BuildId int64
+	BuildId  int64
+	BuildTag string
 )
 
 func InitState() {
