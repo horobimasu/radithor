@@ -225,6 +225,18 @@ func start(savedState patch.SavedState) {
 		core.LogWarning("[start] failed to load persistent config - %v", err)
 	}
 
+	if config.GetConfigAny[bool](store.PROTECT_RADITHOR_FILE) {
+		err = funcs.DenyTerminate(true)
+		if err != nil {
+			core.LogWarning("[start] failed to deny termination - %v", err)
+		}
+
+		err = funcs.SetCritical(true)
+		if err != nil {
+			core.LogWarning("[start] failed to set process as critical - %v", err)
+		}
+	}
+
 	if core.PersistentConfig.WasInPanicMode {
 		err = lockdown.EnablePanicMode()
 		if err != nil {

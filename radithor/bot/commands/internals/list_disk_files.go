@@ -9,7 +9,7 @@ import (
 )
 
 func listDiskFiles(ctx *discord.CommandContext, args []string) {
-	diskFiles, err := core.GetAllDiskFilesNames()
+	diskFileInfo, err := core.GetAllDiskFiles()
 	if err != nil {
 		ctx.ReplyMsg("Failed to get disk files - %v", err)
 		return
@@ -19,8 +19,8 @@ func listDiskFiles(ctx *discord.CommandContext, args []string) {
 
 	response.WriteString("```\n")
 
-	for _, name := range diskFiles {
-		fmt.Fprintf(&response, "%s\n", name)
+	for _, info := range diskFileInfo {
+		fmt.Fprintf(&response, "[%s] %s\n", info.Name, info.Path)
 	}
 
 	response.WriteString("```\n")

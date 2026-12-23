@@ -11,7 +11,6 @@ import (
 
 	"radithor/bot/commands"
 	"radithor/bot/discord"
-	"radithor/core"
 )
 
 type FlagCommand interface {
@@ -45,15 +44,12 @@ func RegisterCommands() {
 	}
 
 	for _, cmd := range cmds {
-		parts := strings.Split(cmd.Name(), ",")
+		parts := strings.Split(cmd.Name(), ", ")
 
 		commandsList[parts[0]] = cmd
 
 		for _, alias := range parts[1:] {
-			commandAliases[alias] = cmd
+			commandAliases[strings.TrimSpace(alias)] = cmd
 		}
 	}
-
-	core.LogInfo("[RegisterCommands] commands: %v", commandsList)
-	core.LogInfo("[RegisterCommands] command aliases: %v", commandAliases)
 }

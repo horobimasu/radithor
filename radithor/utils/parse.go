@@ -19,6 +19,16 @@ func FindNumber(splitText []string) (int, bool) {
 	return 0, false
 }
 
+func HasFlags(splitText []string, flags []string) bool {
+	for _, flag := range flags {
+		if slices.Contains(splitText, "-"+flag) {
+			return true
+		}
+	}
+
+	return false
+}
+
 func HasFlag(splitText []string, flag string) bool {
 	return slices.Contains(splitText, "-"+flag)
 }

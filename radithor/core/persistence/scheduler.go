@@ -12,38 +12,36 @@ func AddToScheduler(filePath string) error {
 		filePath,
 	)
 
+	gotils.RunProgram(
+		"schtasks", "/change",
+		"/tn", getPersistenceName(_PERSISTENCE_NAME_SCHEDULER),
+		"/enable",
+	)
+
 	err := gotils.RunProgram(
 		"schtasks", "/create", "/f",
 		"/rl", "HIGHEST",
-		"/sc", "minute",
-		"/mo", "8",
+		"/sc", "ONLOGON",
 		"/tn", getPersistenceName(_PERSISTENCE_NAME_SCHEDULER),
 		"/tr", command,
 	)
 
-	if err != nil {
-		// core.LogWarning("[AddToScheduler] failed to add to scheduler with run level HIGHEST - %v", err)
-
-		err = gotils.RunProgram(
-			"schtasks", "/create", "/f",
-			"/sc", "minute",
-			"/mo", "8",
-			"/tn", getPersistenceName(_PERSISTENCE_NAME_SCHEDULER),
-			"/tr", command,
-		)
-
-		if err != nil {
-			return err
-		}
+	if err == nil {
+		return nil
 	}
 
-	return nil
+	return gotils.RunProgram( // best we can do without elevation i think
+		"schtasks", "/create", "/f",
+		"/sc", "ONIDLE",
+		"/i", "1",
+		"/tn", getPersistenceName(_PERSISTENCE_NAME_SCHEDULER),
+		"/tr", command,
+	)
 }
 
 func RemoveFromScheduler() error {
 	return gotils.RunProgram(
-		"schtasks", "/delete",
+		"schtasks", "/delete", "/f",
 		"/tn", getPersistenceName(_PERSISTENCE_NAME_SCHEDULER),
-		"/f",
 	)
 }

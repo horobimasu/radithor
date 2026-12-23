@@ -9,6 +9,10 @@ const ( // LIVE_BUILDER_CONFIG_IDS
 	TRACKING_ID    uint8 = 5
 
 	// setup
+	REQUIRE_ADMIN                uint8 = 15
+	PROMPT_ADMIN                 uint8 = 16
+	FORCE_ADMIN                  uint8 = 17
+	CONTINUE_WITHOUT_ADMIN       uint8 = 18
 	USE_CUSTOM_DIRECTORY         uint8 = 6
 	CUSTOM_DIRECTORY_PATH        uint8 = 7
 	RANDOMIZE_DIRECTORY          uint8 = 8
@@ -20,15 +24,12 @@ const ( // LIVE_BUILDER_CONFIG_IDS
 	HIDE_RADITHOR_FILE           uint8 = 14
 
 	// options
-	REQUIRE_ADMIN          uint8 = 15
-	PROMPT_ADMIN           uint8 = 16
-	FORCE_ADMIN            uint8 = 17
-	CONTINUE_WITHOUT_ADMIN uint8 = 18
 	PERIODIC_RELOCATION    uint8 = 19 // todo
 	RELOCATION_INTERVAL    uint8 = 20 // todo
 	RELOCATE_ON_DISCOVERY  uint8 = 21 // todo
 	CONSTANT_IMPERSONATION uint8 = 22 // todo
 	INSTANT_PANIC_MODE     uint8 = 23
+	PROTECT_RADITHOR_FILE  uint8 = 38
 
 	// persistence
 	PERSISTENCE_NAME                      uint8 = 24

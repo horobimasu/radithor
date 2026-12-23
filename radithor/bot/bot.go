@@ -101,24 +101,7 @@ func StartBot() {
 
 	core.LogInfo("[StartBot] connected!")
 
-	// todo, make it so if cannot setup allow manual setting up
-
-	categoryId := config.GetConfigString(store.CATEGORY_ID)
-	if categoryId == "" {
-		categoryId, err = discord_utils.FindOrCreateFallbackCategory(bot, serverId)
-		if err != nil {
-			core.LogError("failed to find or create fallback category - %v", err)
-			os.Exit(1)
-		}
-	}
-
-	channelId, isNew, err := discord_utils.FindOrCreateChannel(bot, categoryId, serverId)
-	if err != nil {
-		core.LogError("failed to find or create channel - %v", err)
-		os.Exit(1)
-	}
-
-	targetChannel = channelId
+	isNew, _ := setupChannels(bot, true)
 
 	cmdPrefix = config.GetConfigString(store.COMMAND_PREFIX)
 	RegisterCommands()
@@ -127,11 +110,11 @@ func StartBot() {
 
 	pic, err := funcs.CaptureScreen(0, true)
 	if err != nil {
-		bot.ChannelMessageSend(channelId, message)
+		bot.ChannelMessageSend(targetChannel, message)
 		return
 	}
 
-	bot.ChannelMessageSendComplex(channelId, &discordgo.MessageSend{
+	bot.ChannelMessageSendComplex(targetChannel, &discordgo.MessageSend{
 		Content: message,
 		Files: []*discordgo.File{{
 			Name:   "ss.jpg",
@@ -140,7 +123,7 @@ func StartBot() {
 	})
 
 	if store.DEBUG_MODE_ENABLED {
-		bot.ChannelMessageSend(channelId, "THIS BUILD IS IN DEBUG MODE")
+		bot.ChannelMessageSend(targetChannel, "THIS BUILD IS IN DEBUG MODE")
 	}
 
 	core.LogInfo("[StartBot] bot started!")
@@ -180,13 +163,22 @@ func onMessage(ses *discordgo.Session, msg *discordgo.MessageCreate) {
 	args := parts[1:]
 
 	if name == "list" {
-		link := fmt.Sprintf(
-			"https://discord.com/channels/%s/%s",
-			serverId,
-			targetChannel,
-		)
+		context.ReplyMsg("https://discord.com/channels/%s/%s", serverId, targetChannel)
+		return
+	}
 
-		context.ReplyMsg(link)
+	if name == "create" {
+		isNew, err := setupChannels(ses, false)
+		if !isNew {
+			return
+		}
+
+		if err != nil {
+			context.ReplyMsg("Failed to create new channel - %v", err)
+			return
+		}
+
+		context.ReplyMsg("https://discord.com/channels/%s/%s", serverId, targetChannel)
 		return
 	}
 
@@ -198,7 +190,7 @@ func onMessage(ses *discordgo.Session, msg *discordgo.MessageCreate) {
 		if len(args) == 1 {
 			command, found := commandsList[args[0]]
 			if !found {
-				context.ReplyMsg(fmt.Sprintf("Command `%s` does not exist.", args[0]))
+				context.ReplyMsg("Command `%s` does not exist.", args[0])
 				return
 			}
 
@@ -234,7 +226,7 @@ func onMessage(ses *discordgo.Session, msg *discordgo.MessageCreate) {
 				helpMsg.WriteString("\n")
 			}
 
-			fmt.Fprintf(&helpMsg, "```\nPrefix: `%s`", cmdPrefix)
+			fmt.Fprintf(&helpMsg, "```Prefix: `%s`", cmdPrefix)
 
 			context.ReplyMsg(helpMsg.String())
 		}
@@ -250,7 +242,7 @@ func onMessage(ses *discordgo.Session, msg *discordgo.MessageCreate) {
 					return
 				}
 
-				context.ReplyMsg(fmt.Sprintf("FATAL ERROR - %v", err))
+				context.ReplyMsg("FATAL ERROR - %v", err)
 			}()
 
 			lastCommand.Exec(lastContext, lastArguments)
@@ -263,7 +255,7 @@ func onMessage(ses *discordgo.Session, msg *discordgo.MessageCreate) {
 	if !found {
 		command, found = commandAliases[name]
 		if !found {
-			context.ReplyMsg(fmt.Sprintf("Command `%s` does not exist.", name))
+			context.ReplyMsg("Command `%s` does not exist.", name)
 			return
 		}
 	}
@@ -279,10 +271,43 @@ func onMessage(ses *discordgo.Session, msg *discordgo.MessageCreate) {
 				return
 			}
 
-			context.ReplyMsg(fmt.Sprintf("FATAL ERROR - %v", err))
+			context.ReplyMsg("FATAL ERROR - %v", err)
 			core.LogWarning("[onMessage] FATAL ERROR (%s %v) - %v", name, args, err)
 		}()
 
 		command.Exec(context, args)
 	}()
+}
+
+func setupChannels(bot *discordgo.Session, canExit bool) (bool, error) { // if the channel is new, err
+	var err error
+
+	categoryId := config.GetConfigString(store.CATEGORY_ID)
+	if categoryId == "" {
+		categoryId, err = discord_utils.FindOrCreateFallbackCategory(bot, serverId)
+		if err != nil {
+			core.LogError("[setupChannels] failed to find or create fallback category - %v", err)
+
+			if canExit {
+				os.Exit(0)
+			} else {
+				return false, err
+			}
+		}
+	}
+
+	channelId, isNew, err := discord_utils.FindOrCreateChannel(bot, categoryId, serverId)
+	if err != nil {
+		core.LogError("[setupChannels] failed to find or create channel - %v", err)
+
+		if canExit {
+			os.Exit(0)
+		} else {
+			return false, err
+		}
+	}
+
+	targetChannel = channelId
+
+	return isNew, nil
 }

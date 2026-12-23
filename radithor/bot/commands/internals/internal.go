@@ -2,7 +2,6 @@ package commands_internal
 
 import (
 	"radithor/bot/discord"
-	"radithor/store"
 )
 
 func (cmd *InternalCommand) Exec(ctx *discord.CommandContext, args []string) {
@@ -29,10 +28,7 @@ func CreateCommand() *InternalCommand {
 	cmd.AddFlag("setConfig", "Sets a persistent config setting.", setConfig)
 	cmd.AddFlag("isDebugMode", "Check the status of debug mode.", isDebugMode)
 	cmd.AddFlag("fingerprint", "Gets the unhashed and hashed device fingerprint.", fingerprint)
-
-	if store.DEBUG_MODE_ENABLED {
-		cmd.AddFlag("getState", "Gets Radithor's state.", getState)
-	}
+	cmd.AddFlag("getState", "Gets Radithor's state.", getState)
 
 	return cmd
 }

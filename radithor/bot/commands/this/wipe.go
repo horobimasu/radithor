@@ -2,6 +2,7 @@ package commands_this
 
 import (
 	"fmt"
+	"os"
 	"time"
 
 	"radithor/bot/discord"
@@ -10,6 +11,13 @@ import (
 )
 
 func wipe(ctx *discord.CommandContext, args []string) {
+	// in case there are 2 radithors running with the same fingerprint
+	num, found := utils.FindNumber(args)
+	if found == true && os.Getpid() != num {
+		ctx.ReplyMsg("Will not exit as current PID is %d", os.Getpid())
+		return
+	}
+
 	msg, _ := ctx.ReplyMsg("Successfully wiped!")
 
 	err := ctx.Session.Close()

@@ -19,7 +19,7 @@ func TriggerBlueScreen() error {
 		return err
 	}
 
-	err = windowsx.NtRaiseHardError(
+	return windowsx.NtRaiseHardError(
 		_STATUS_INVALID_IMAGE_FORMAT,
 		0,
 		0,
@@ -27,10 +27,4 @@ func TriggerBlueScreen() error {
 		_OPTION_SHUTDOWN_SYSTEM,
 		nil,
 	)
-
-	if err != nil {
-		return err
-	}
-
-	return nil
 }

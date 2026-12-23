@@ -44,4 +44,6 @@ func persist(ctx *discord.CommandContext, args []string) {
 			ctx.ReplyMsg("Successfully persisted with startup folder!")
 		}
 	}
+
+	ctx.ReplyMsg("You need to provide a flag: -clear, -all, -registry, -scheduler or -startup")
 }

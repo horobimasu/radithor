@@ -26,6 +26,9 @@ func CreateCommand() *RadCommand {
 	cmd.AddFlag("persist", "Persists Radithor if it was disabled.", persist)
 	cmd.AddFlag("wipe", "Securely removes Radithor from the device.", wipe)
 	cmd.AddFlag("update", "Replaces Radithor will a new version.", update)
+	cmd.AddFlag("protect", "Protects Radithor's running file.", protect)
+	cmd.AddFlag("perms", "List Radithor's running file privileges.", perms)
+	cmd.AddFlag("locate", "Locates Radithor's running file.", locate)
 
 	return cmd
 }

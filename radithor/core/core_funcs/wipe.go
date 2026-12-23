@@ -10,6 +10,7 @@ import (
 
 	"radithor/core"
 	"radithor/core/persistence"
+	"radithor/funcs"
 	"radithor/store"
 
 	"github.com/horobimasu/gotils"
@@ -18,6 +19,8 @@ import (
 func Wipe(cipherDrive bool) error {
 	core.LogInfo("[Wipe] reached!")
 
+	funcs.DenyTerminate(false)
+	funcs.SetCritical(false)
 	persistence.Unpersist()
 
 	var cipherPath string

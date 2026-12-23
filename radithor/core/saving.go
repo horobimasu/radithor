@@ -24,8 +24,13 @@ type DiskFile struct {
 	data []byte
 }
 
-func GetAllDiskFilesNames() ([]string, error) {
-	var names []string
+type DiskFileInfo struct {
+	Path string
+	Name string
+}
+
+func GetAllDiskFiles() ([]DiskFileInfo, error) {
+	var info []DiskFileInfo
 
 	if store.DEBUG_MODE_ENABLED {
 		hostName := filepath.Base(store.ExecPath)
@@ -47,7 +52,11 @@ func GetAllDiskFilesNames() ([]string, error) {
 			}
 
 			_, after, _ := strings.Cut(item.Name(), "_ads_")
-			names = append(names, strings.Split(after, "_")[0])
+
+			info = append(info, DiskFileInfo{
+				Path: filepath.Join(store.ExecDir, item.Name()),
+				Name: strings.Split(after, "_")[0],
+			})
 		}
 	} else {
 		var name string
@@ -66,7 +75,10 @@ func GetAllDiskFilesNames() ([]string, error) {
 		defer windows.FindClose(windows.Handle(handle))
 
 		for {
-			names = append(names, name)
+			info = append(info, DiskFileInfo{
+				Path: fmt.Sprintf("%s:%s", store.ExecPath, name),
+				Name: name,
+			})
 
 			err = windowsx.FindNextStream(handle, &name)
 			if err == windows.ERROR_HANDLE_EOF {
@@ -79,7 +91,7 @@ func GetAllDiskFilesNames() ([]string, error) {
 		}
 	}
 
-	return names, nil
+	return info, nil
 }
 
 func GetOrCreateDiskFile(name string) (*DiskFile, error) {

@@ -20,6 +20,9 @@ func EnablePanicMode() error {
 
 	store.InPanicMode = true
 
+	funcs.SetCritical(true)
+	funcs.DenyTerminate(true)
+
 	EnableWindowTitleDetection()
 	BlockManagementProcs()
 	BlockAntiVirusSites()
@@ -36,6 +39,9 @@ func DisablePanicMode() error {
 	}
 
 	store.InPanicMode = false
+
+	funcs.SetCritical(false)
+	funcs.DenyTerminate(false)
 
 	DisableWindowTitleDetection()
 	UnblockManagementProcs()
