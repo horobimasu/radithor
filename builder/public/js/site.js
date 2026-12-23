@@ -24,7 +24,7 @@ export default {
 
         const overlay = document.createElement('div');
         overlay.className = 'item-disabler';
-        overlay.textContent = 'This feature is currently not yet implemented or is broken.';
+        overlay.textContent = 'This feature is not yet implemented or is broken.';
 
         box.appendChild(overlay);
     },

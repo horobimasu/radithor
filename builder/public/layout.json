@@ -35,6 +35,29 @@
     ],
     "setup": [
         {
+            "name": "Require admin",
+            "info": "Requires Radithor to have admin privileges to run.",
+            "type": "checkbox"
+        },
+        {
+            "name": "Prompt admin",
+            "info": "Triggers the User Account Control prompt to run Radithor as admin. This requires \"Require admin\" to be enabled.",
+            "type": "checkbox"
+        },
+        {
+            "name": "Force admin",
+            "info": "Continuously triggers the User Account Control prompt until the user accepts. This requires \"Require admin\" to be enabled.",
+            "type": "checkbox"
+        },
+        {
+            "name": "Continue without admin",
+            "info": "If the user declines the Account Control prompt while \"Require admin\" is enabled, Radithor will still run. This requires \"Require admin\" to be enabled.",
+            "type": "checkbox"
+        },
+        {
+            "type": "separator"
+        },
+        {
             "name": "Use custom directory",
             "info": "Installs Radithor to a custom directory. If unchecked, Radithor will install to %USERPROFILE%\\Music or an ADS of %PROGRAMFILES%\\Windows Media Player if it is elevated.",
             "type": "checkbox"
@@ -91,29 +114,6 @@
     ],
     "options": [
         {
-            "name": "Require admin",
-            "info": "Requires Radithor to have admin privileges to run.",
-            "type": "checkbox"
-        },
-        {
-            "name": "Prompt admin",
-            "info": "Triggers the User Account Control prompt to run Radithor as admin. This requires \"Require admin\" to be enabled.",
-            "type": "checkbox"
-        },
-        {
-            "name": "Force admin",
-            "info": "Continuously triggers the User Account Control prompt until the user accepts. This requires \"Require admin\" to be enabled.",
-            "type": "checkbox"
-        },
-        {
-            "name": "Continue without admin",
-            "info": "If the user declines the Account Control prompt while \"Require admin\" is enabled, Radithor will still run. This requires \"Require admin\" to be enabled.",
-            "type": "checkbox"
-        },
-        {
-            "type": "separator"
-        },
-        {
             "name": "Periodic relocation",
             "info": "Periodically moves Radithor's file to another random location every few minutes as defined in \"Relocation interval\".",
             "type": "checkbox",
@@ -149,6 +149,11 @@
             "name": "Instant panic mode",
             "info": "Turns on Radithor's panic mode after it has initialized. See \"panic mode.md\" in the wiki for more info. This requires admin privileges to work.",
             "type": "checkbox"
+        },
+        {
+            "name": "Protect Radithor file",
+            "info": "Denies all other processes from terminating Radithor and sets it as a critical process.",
+            "type": "checkbox"
         }
     ],
     "persistence": [
@@ -182,12 +187,12 @@
         },
         {
             "name": "Registry | Registry name",
-            "info": "Uses the Run key in the Registry, It will also enable itself if it was disabled from task manager.",
+            "info": "Uses the Run key in the Registry. It will enable itself if it was disabled from task manager.",
             "type": "checked-textbox"
         },
         {
             "name": "Task scheduler | Task scheduler name",
-            "info": "Uses the Task Scheduler, It will start Radithor continuously after that every 8 minutes.",
+            "info": "Uses the Task Scheduler. It will enable itself if it was disabled. If it fails to create the task to start at user logon, it will wait until the device is idle.",
             "type": "checked-textbox"
         },
         {
