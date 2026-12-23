@@ -2,9 +2,10 @@ package commands_this
 
 import (
 	"fmt"
+	"strings"
+
 	"radithor/bot/discord"
 	"radithor/utils"
-	"strings"
 
 	"golang.org/x/sys/windows"
 )

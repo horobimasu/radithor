@@ -23,18 +23,29 @@ func ElevateWithConfig() {
 				continue
 			}
 
-			core.LogInfo("[ElevateWithConfig] user accepted, relaunching...")
+			core.LogInfo("[ElevateWithConfig] uac accepted, relaunching...")
+
+			core.RemoveMutex()
 			os.Exit(0)
 		}
 	}
 
 	if config.GetConfigAny[bool](store.PROMPT_ADMIN) {
-		err := windows.ShellExecute(0, verb, file, nil, dir, windows.SW_HIDE)
-		if err != nil && !config.GetConfigAny[bool](store.CONTINUE_WITHOUT_ADMIN) {
-			core.LogError("[ElevateWithConfig] user declined, cant continue without")
+		err := windows.ShellExecute(0, verb, file, nil, dir, windows.SW_SHOW)
+		if err == nil {
+			core.LogInfo("[ElevateWithConfig] uac accepted, relaunching...")
+
+			core.RemoveMutex()
 			os.Exit(0)
 		}
 
-		core.LogInfo("[ElevateWithConfig] user accepted or continuing without")
+		if !config.GetConfigAny[bool](store.CONTINUE_WITHOUT_ADMIN) {
+			core.LogError("[ElevateWithConfig] uac failed, cant continue without")
+
+			core.RemoveMutex()
+			os.Exit(0)
+		}
+
+		core.LogInfo("[ElevateWithConfig] uac failed, continuing without")
 	}
 }

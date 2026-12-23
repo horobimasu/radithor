@@ -89,7 +89,7 @@ func main() {
 func setup(savedState patch.SavedState) {
 	core.LogInfo("[setup] reached!")
 
-	if config.GetConfigAny[bool](store.REQUIRE_ADMIN) {
+	if config.GetConfigAny[bool](store.REQUIRE_ADMIN) && !store.IsElevated {
 		funcs.ElevateWithConfig()
 	}
 

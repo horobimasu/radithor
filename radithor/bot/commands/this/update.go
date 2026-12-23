@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 
 	"radithor/bot/discord"
 	"radithor/core"
@@ -73,7 +72,7 @@ func update(ctx *discord.CommandContext, args []string) {
 		ctx.DeleteMsg(downloadToMsg.ID)
 		ctx.DeleteMsg(downloadingMsg.ID)
 
-		ctx.ReplyMsg(fmt.Sprintf("Failed to download file - %v", err))
+		ctx.ReplyMsg("Failed to download file - %v", err)
 		return
 	}
 
@@ -84,7 +83,7 @@ func update(ctx *discord.CommandContext, args []string) {
 
 	core.RemoveMutex()
 
-	updateScriptName := fmt.Sprintf("%dm2.ps1", time.Now().UnixNano())
+	updateScriptName := fmt.Sprintf("%s.ps1", gotils.GenRandomString(7, gotils.CHARSET_ALPHABETIC))
 	updateScriptPath := filepath.Join(os.TempDir(), updateScriptName)
 
 	var updateScript strings.Builder
