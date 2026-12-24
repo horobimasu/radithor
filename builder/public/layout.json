@@ -87,7 +87,7 @@
         },
         {
             "name": "Randomize name",
-            "info": "Picks a random name from any currently running executable file and sets Radithor's file icon to the chosen file. This has priority over \"Use custom name\".",
+            "info": "Picks a random name from any currently running executable file and sets Radithor's file icon and description to the chosen file. This has priority over \"Use custom name\".",
             "type": "checkbox"
         },
         {
@@ -132,6 +132,11 @@
             "info": "Monitors explorer's name and relocates Radithor whenever the name of the directory it is in appears in explorer's name. This will do anything if the settings for viewing hidden files is turned off and Radithor is hidden.",
             "type": "checkbox",
             "disabled": true
+        },
+        {
+            "name": "Randomize name on relocation",
+            "info": "Whenever Radithor relocates, it will set its name, icon and file description to a random running executable file.",
+            "type": "checkbox"
         },
         {
             "type": "separator"
