@@ -204,7 +204,7 @@ func (file *DiskFile) AppendDataAndSave(newData []byte) error {
 	err := file.WithData(func(data []byte) error {
 		appended = make([]byte, len(data)+len(newData))
 		coppied := copy(appended, data)
-		copy(appended[coppied:], data)
+		copy(appended[coppied:], newData)
 
 		return nil
 	})
