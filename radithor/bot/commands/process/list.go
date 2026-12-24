@@ -37,7 +37,7 @@ func list(ctx *discord.CommandContext, args []string) {
 	response.WriteString("```\n")
 
 	for _, proc := range procs {
-		path, err := utils.GetProcFullPath(proc.Pid)
+		path, err := utils.GetProcFullPathFromPid(proc.Pid)
 		if err == nil {
 			fmt.Fprintf(&response, "[%d] %s (%s)\n", proc.Pid, proc.Name, path)
 			continue

@@ -25,17 +25,23 @@ type DiskFile struct {
 }
 
 type DiskFileInfo struct {
-	Path string
-	Name string
+	Path     string
+	Name     string
+	NameHash string
 }
 
-func GetAllDiskFiles() ([]DiskFileInfo, error) {
+func GetAllDiskFiles(oldFilePath string) ([]DiskFileInfo, error) {
 	var info []DiskFileInfo
 
-	if store.DEBUG_MODE_ENABLED {
-		hostName := filepath.Base(store.ExecPath)
+	if oldFilePath == "" {
+		oldFilePath = store.ExecDir
+	}
 
-		items, err := os.ReadDir(store.ExecDir)
+	if store.DEBUG_MODE_ENABLED {
+		hostName := filepath.Base(oldFilePath)
+		dirPath := filepath.Dir(oldFilePath)
+
+		items, err := os.ReadDir(dirPath)
 		if err != nil {
 			return nil, err
 		}
@@ -52,10 +58,12 @@ func GetAllDiskFiles() ([]DiskFileInfo, error) {
 			}
 
 			_, after, _ := strings.Cut(item.Name(), "_ads_")
+			split := strings.Split(after, "_")
 
 			info = append(info, DiskFileInfo{
-				Path: filepath.Join(store.ExecDir, item.Name()),
-				Name: strings.Split(after, "_")[0],
+				Path:     filepath.Join(dirPath, item.Name()),
+				Name:     split[0],
+				NameHash: split[1],
 			})
 		}
 	} else {

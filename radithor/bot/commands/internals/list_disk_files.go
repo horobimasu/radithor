@@ -9,9 +9,14 @@ import (
 )
 
 func listDiskFiles(ctx *discord.CommandContext, args []string) {
-	diskFileInfo, err := core.GetAllDiskFiles()
+	diskFileInfo, err := core.GetAllDiskFiles("")
 	if err != nil {
 		ctx.ReplyMsg("Failed to get disk files - %v", err)
+		return
+	}
+
+	if len(diskFileInfo) == 0 {
+		ctx.ReplyMsg("There are no disk files.")
 		return
 	}
 

@@ -15,6 +15,8 @@ func move(ctx *discord.CommandContext, args []string) {
 
 	if newPath == "" {
 		msg, _ = ctx.ReplyMsg("Searching for new location...")
+	} else {
+		msg, _ = ctx.ReplyMsg("Relocating to directory: `%s`", newPath)
 	}
 
 	var relocatedTo string

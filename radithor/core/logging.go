@@ -106,7 +106,6 @@ func GetLogsFilePath() (*DiskFile, string, error) { // disk file, proxy file pat
 	}
 
 getProxyFilePath:
-
 	if logProxyFilePath == "" && store.DEBUG_MODE_ENABLED && store.DEBUG_MODE_LOG_FILE_PROXY_TO_PATH != "" {
 		logProxyFilePath = gotils.ExpandPath(store.DEBUG_MODE_LOG_FILE_PROXY_TO_PATH)
 	}

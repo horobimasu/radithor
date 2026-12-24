@@ -10,11 +10,11 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 	"time"
 
+	"radithor/core"
 	"radithor/store"
 
 	"github.com/horobimasu/gotils"
@@ -148,32 +148,27 @@ func CopyFile(srcPath string, dstPath string) error {
 		return nil
 	}
 
-	hostName := filepath.Base(store.ExecPath)
-	pattern := regexp.MustCompile("^" + regexp.QuoteMeta(hostName) + "_ads_[^_]+_[0-9a-f]{12}$")
-
-	items, err := os.ReadDir(store.ExecDir)
+	files, err := core.GetAllDiskFiles(srcPath)
 	if err != nil {
 		return err
 	}
 
-	for _, item := range items {
-		if item.IsDir() {
-			continue
-		}
+	for _, file := range files {
 
-		if !pattern.MatchString(item.Name()) {
-			continue
-		}
-
-		newName := filepath.Base(dstPath) + strings.TrimPrefix(item.Name(), hostName)
-
-		theSrcPath := filepath.Join(store.ExecDir, item.Name())
+		newName := fmt.Sprintf("%s_ads_%s_%s", filepath.Base(dstPath), file.Name, file.NameHash)
 		theDstPath := filepath.Join(filepath.Dir(dstPath), newName)
 
-		err := gotils.CopyFile(theSrcPath, theDstPath)
+		err = gotils.CopyFile(file.Path, theDstPath)
 		if err != nil {
-			return err
+			core.LogWarning("[CopyFile] failed to copy rad disk file %q (%s) - %v", file.Name, file.Path, err)
 		}
+
+		// err = os.Remove(file.Path)
+		// if err != nil {
+		// 	core.LogWarning("[CopyFile] failed to remove rad disk file %q (%s) - %v", file.Name, file.Path, err)
+		// }
+
+		core.LogInfo("[CopyFile] copied rad disk file from %q to %q", file.Path, theDstPath)
 	}
 
 	return nil

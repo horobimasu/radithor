@@ -29,6 +29,7 @@ func CreateCommand() *RadCommand {
 	cmd.AddFlag("protect", "Protects Radithor's running file.", protect)
 	cmd.AddFlag("perms", "List Radithor's running file privileges.", perms)
 	cmd.AddFlag("locate", "Locates Radithor's running file.", locate)
+	cmd.AddFlag("elevate", "Attempts to elevate Radithor if it isnt already.", elevate)
 
 	return cmd
 }

@@ -7,22 +7,30 @@ import (
 )
 
 const (
-	_FILE_PATH        = "%USERPROFILE%\\Desktop\\Test.exe"
-	_FILE_DESCRIPTION = "_FILE_DESCRIPTION"
+	_FILE_PATH = "%USERPROFILE%\\Desktop\\Test.exe"
 
-	_FILE_TO_GET_ICON_FROM_PATH = "calc.exe"
+	_FILE_TO_GET_RESOURCE_FROM = "C:\\Windows\\System32\\calc.exe"
 )
 
 func TestSetExeFileFileDescription(t *testing.T) {
-	err := funcs.SetExeFileFileDescription(_FILE_PATH, _FILE_DESCRIPTION)
+	err := funcs.SetExeFileFileDescriptionFromExeFile(_FILE_PATH, _FILE_TO_GET_RESOURCE_FROM)
 	if err != nil {
 		t.Fatalf("failed to set file description - %v", err)
 	}
 }
 
 func TestSetExeFileFileIcon(t *testing.T) {
-	err := funcs.SetExeFileFileIcon(_FILE_PATH, _FILE_TO_GET_ICON_FROM_PATH)
+	err := funcs.SetExeFileFileIconFromExeFile(_FILE_PATH, _FILE_TO_GET_RESOURCE_FROM)
 	if err != nil {
 		t.Fatalf("failed to set file icon - %v", err)
 	}
+}
+
+func TestGetExeFileFileDescription(t *testing.T) {
+	description, err := funcs.GetExeFileDescription(_FILE_TO_GET_RESOURCE_FROM)
+	if err != nil {
+		t.Fatalf("failed to get file description - %v", err)
+	}
+
+	t.Log(description)
 }

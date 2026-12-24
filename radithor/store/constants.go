@@ -36,6 +36,6 @@ const (
 )
 
 const (
-	VERSION_UPDATE = 16
+	VERSION_UPDATE = 17
 	VERSION_PATCH  = 3
 )

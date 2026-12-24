@@ -46,11 +46,17 @@ type icon struct {
 	Data   []byte
 }
 
-func SetExeFileFileDescription(filePath string, description string) error {
-	filePath = gotils.ExpandPath(filePath)
+type langAndCodepage struct { // LANGANDCODEPAGE
+	Language uint16
+	CodePage uint16
+}
+
+func SetExeFileFileDescriptionFromExeFile(fileToSetPath string, fileToGetFromPath string) error {
+	fileToSetPath = gotils.ExpandPath(fileToSetPath)
+	fileToGetFromPath = gotils.ExpandPath(fileToGetFromPath)
 
 	handle, err := windowsx.BeginUpdateResource(
-		windows.StringToUTF16Ptr(filePath),
+		windows.StringToUTF16Ptr(fileToSetPath),
 		false,
 	)
 
@@ -67,6 +73,11 @@ func SetExeFileFileDescription(filePath string, description string) error {
 
 		windowsx.EndUpdateResource(handle, true)
 	}()
+
+	description, err := GetExeFileDescription(fileToGetFromPath)
+	if err != nil {
+		return err
+	}
 
 	data := createVersionInfoDetail(description, _LANGID_NEUTRAL)
 
@@ -91,7 +102,7 @@ func SetExeFileFileDescription(filePath string, description string) error {
 	return nil
 }
 
-func SetExeFileFileIcon(fileToSetPath string, fileToGetFromPath string) error {
+func SetExeFileFileIconFromExeFile(fileToSetPath string, fileToGetFromPath string) error {
 	fileToSetPath = gotils.ExpandPath(fileToSetPath)
 	fileToGetFromPath = gotils.ExpandPath(fileToGetFromPath)
 
@@ -168,6 +179,56 @@ func SetExeFileFileIcon(fileToSetPath string, fileToGetFromPath string) error {
 
 	updated = true
 	return nil
+}
+
+func GetExeFileDescription(filePath string) (string, error) {
+	size, err := windows.GetFileVersionInfoSize(filePath, nil)
+	if err != nil {
+		return "", err
+	}
+
+	buffer := make([]byte, size)
+	bufferPtr := unsafe.Pointer(&buffer[0])
+
+	err = windows.GetFileVersionInfo(filePath, 0, size, bufferPtr)
+	if err != nil {
+		return "", err
+	}
+
+	var translation *langAndCodepage
+	var translationLen uint32
+
+	err = windows.VerQueryValue(
+		bufferPtr,
+		"\\VarFileInfo\\Translation",
+		unsafe.Pointer(&translation),
+		&translationLen,
+	)
+
+	if err != nil {
+		return "", err
+	}
+
+	langs := unsafe.Slice(translation, translationLen/uint32(unsafe.Sizeof(*translation)))
+	for _, lang := range langs {
+		var value *uint16
+		var valueLen uint32
+
+		err = windows.VerQueryValue(
+			bufferPtr,
+			fmt.Sprintf("\\StringFileInfo\\%04x%04x\\FileDescription", lang.Language, lang.CodePage),
+			unsafe.Pointer(&value),
+			&valueLen,
+		)
+
+		if err != nil || valueLen <= 0 {
+			return "", err
+		}
+
+		return windows.UTF16PtrToString(value), nil
+	}
+
+	return "", errors.New("failed to find file description")
 }
 
 func GetExeFileFileIcons(filePath string) ([]icon, error) {

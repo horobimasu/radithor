@@ -23,7 +23,7 @@ type WindowProcInfo struct {
 	Handle uintptr
 }
 
-func GetProcFullPath(pid uint32) (string, error) {
+func GetProcFullPathFromPid(pid uint32) (string, error) {
 	handle, err := windows.OpenProcess(
 		windows.PROCESS_QUERY_LIMITED_INFORMATION,
 		false,
@@ -110,7 +110,7 @@ func GetAllVisibleProcs() ([]WindowProcInfo, error) {
 		var pid uint32
 		windows.GetWindowThreadProcessId(windows.HWND(handle), &pid)
 
-		name, err := GetProcFullPath(pid)
+		name, err := GetProcFullPathFromPid(pid)
 		if err != nil {
 			return 1
 		}

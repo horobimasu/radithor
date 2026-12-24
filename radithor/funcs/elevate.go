@@ -49,3 +49,7 @@ func ElevateWithConfig() {
 		core.LogInfo("[ElevateWithConfig] uac failed, continuing without")
 	}
 }
+
+func ElevateBypassUac() {
+
+}

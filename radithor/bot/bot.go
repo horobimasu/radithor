@@ -52,8 +52,6 @@ func StartBot() {
 
 	bot.AddHandler(onMessage)
 
-	// todo, if the name is random, make it have the same icon and name as the copied proc
-
 	for try := 0; ; try++ {
 		err := bot.Open()
 		if err == nil {

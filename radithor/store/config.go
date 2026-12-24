@@ -24,12 +24,13 @@ const ( // LIVE_BUILDER_CONFIG_IDS
 	HIDE_RADITHOR_FILE           uint8 = 14
 
 	// options
-	PERIODIC_RELOCATION    uint8 = 19 // todo
-	RELOCATION_INTERVAL    uint8 = 20 // todo
-	RELOCATE_ON_DISCOVERY  uint8 = 21 // todo
-	CONSTANT_IMPERSONATION uint8 = 22 // todo
-	INSTANT_PANIC_MODE     uint8 = 23
-	PROTECT_RADITHOR_FILE  uint8 = 38
+	PERIODIC_RELOCATION          uint8 = 19 // todo
+	RELOCATION_INTERVAL          uint8 = 20 // todo
+	RELOCATE_ON_DISCOVERY        uint8 = 21 // todo
+	CONSTANT_IMPERSONATION       uint8 = 22 // todo
+	INSTANT_PANIC_MODE           uint8 = 23
+	PROTECT_RADITHOR_FILE        uint8 = 38
+	RANDOMIZE_NAME_ON_RELOCATION uint8 = 39
 
 	// persistence
 	PERSISTENCE_NAME                      uint8 = 24
