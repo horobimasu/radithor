@@ -21,7 +21,6 @@ func (*InternalCommand) Info() string {
 	return "Do things with Radithor's internals."
 }
 
-// todo, test autocomplreate flags thing
 func CreateCommand() *InternalCommand {
 	cmd := &InternalCommand{}
 	cmd.AddFlag("listDiskFiles", "List all disk files.", listDiskFiles)

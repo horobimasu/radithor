@@ -62,7 +62,7 @@ func StartBot() {
 		if strings.Contains(errStr, "authentication failed") { // the token is wrong, there is nothing we can do
 			core.LogError("[StartBot] bot authentication failed, wiping... (%v)", err)
 
-			if store.DEBUG_MODE_ENABLED && store.DEBUG_MODE_PROMPT_MSGBOX_WHEN_BOT_AUTH_FAIL_TO_EXIT {
+			if store.DEBUG_MODE_ENABLED && store.DEBUG_MODE_PROMPT_MSGBOX_TO_EXIT_WHEN_BOT_AUTH_FAIL {
 				for {
 					ret, _ := funcs.MessageBox(
 						"radithor debug mode",

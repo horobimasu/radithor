@@ -154,7 +154,6 @@ func CopyFile(srcPath string, dstPath string) error {
 	}
 
 	for _, file := range files {
-
 		newName := fmt.Sprintf("%s_ads_%s_%s", filepath.Base(dstPath), file.Name, file.NameHash)
 		theDstPath := filepath.Join(filepath.Dir(dstPath), newName)
 

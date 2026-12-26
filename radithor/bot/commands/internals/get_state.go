@@ -16,6 +16,7 @@ func getState(ctx *discord.CommandContext, args []string) {
 	fmt.Fprintf(&response, "IsElevated: %t\n", store.IsElevated)
 	fmt.Fprintf(&response, "ExecPath: %s\n", store.ExecPath)
 	fmt.Fprintf(&response, "ExecDir: %s\n", store.ExecDir)
+	fmt.Fprintf(&response, "IsAds: %t\n", store.IsAds)
 	fmt.Fprintf(&response, "InPanicMode: %t\n", store.InPanicMode)
 	fmt.Fprintf(&response, "DiskFileDataEncryptionKeySet: %t\n", store.DiskFileDataEncryptionKeySet)
 

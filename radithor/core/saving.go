@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"syscall"
 
 	"radithor/store"
 
@@ -30,17 +31,19 @@ type DiskFileInfo struct {
 	NameHash string
 }
 
-func GetAllDiskFiles(oldFilePath string) ([]DiskFileInfo, error) {
+func GetAllDiskFiles(hostFilePath string) ([]DiskFileInfo, error) {
 	var info []DiskFileInfo
 
-	if oldFilePath == "" {
-		oldFilePath = store.ExecDir
+	if hostFilePath == "" {
+		hostFilePath = store.ExecPath
 	}
 
-	if store.DEBUG_MODE_ENABLED {
-		hostName := filepath.Base(oldFilePath)
-		dirPath := filepath.Dir(oldFilePath)
+	hostName := filepath.Base(hostFilePath)
+	dirPath := filepath.Dir(hostFilePath)
 
+	isAds := strings.Contains(hostFilePath[2:], ":")
+
+	if store.DEBUG_MODE_ENABLED && !isAds {
 		items, err := os.ReadDir(dirPath)
 		if err != nil {
 			return nil, err
@@ -67,12 +70,18 @@ func GetAllDiskFiles(oldFilePath string) ([]DiskFileInfo, error) {
 			})
 		}
 	} else {
-		var name string
+		var data windowsx.FindStreamData
+
+		toSearch := hostFilePath
+		if store.DEBUG_MODE_ENABLED && isAds {
+			_, adsName, _ := strings.Cut(hostFilePath[2:], ":")
+			toSearch = strings.TrimSuffix(hostFilePath, ":"+adsName)
+		}
 
 		handle, err := windowsx.FindFirstStream(
-			windows.StringToUTF16Ptr(store.ExecPath),
+			windows.StringToUTF16Ptr(toSearch),
 			windowsx.FIND_STREAM_INFO_STANDARD,
-			&name,
+			&data,
 			0,
 		)
 
@@ -83,17 +92,38 @@ func GetAllDiskFiles(oldFilePath string) ([]DiskFileInfo, error) {
 		defer windows.FindClose(windows.Handle(handle))
 
 		for {
-			info = append(info, DiskFileInfo{
-				Path: fmt.Sprintf("%s:%s", store.ExecPath, name),
-				Name: name,
-			})
+			streamName := windows.UTF16ToString(data.StreamName[:])
 
-			err = windowsx.FindNextStream(handle, &name)
-			if err == windows.ERROR_HANDLE_EOF {
-				break
+			if store.DEBUG_MODE_ENABLED && isAds {
+				pattern := regexp.MustCompile("^:.+_ads_[^_]+_[0-9a-f]{12}:\\$DATA$")
+				if !pattern.MatchString(streamName) {
+					goto findNextStrea
+				}
+
+				_, after, _ := strings.Cut(streamName, "_ads_")
+				split := strings.Split(after, "_")
+
+				info = append(info, DiskFileInfo{
+					Path:     fmt.Sprintf("%s%s", toSearch, streamName),
+					Name:     split[0],
+					NameHash: split[1],
+				})
+
+				goto findNextStrea
 			}
 
+			info = append(info, DiskFileInfo{
+				Path: fmt.Sprintf("%s:%s", store.ExecPath, streamName),
+				Name: streamName,
+			})
+
+		findNextStrea:
+			err = windowsx.FindNextStream(handle, &data)
 			if err != nil {
+				if errors.Is(err, syscall.Errno(syscall.ERROR_HANDLE_EOF)) {
+					break
+				}
+
 				return nil, err
 			}
 		}
@@ -119,7 +149,11 @@ func GetOrCreateDiskFile(name string) (*DiskFile, error) {
 
 		adsPath = filepath.Join(store.ExecDir, adsName)
 	} else {
-		adsPath = store.ExecPath + ":" + nameHash
+		if store.IsAds { // todo, impl scanning for this pattern VERY IMPORTANT
+			adsPath = store.ExecPath + "." + nameHash
+		} else {
+			adsPath = store.ExecPath + ":" + nameHash
+		}
 	}
 
 	data, err := os.ReadFile(adsPath)

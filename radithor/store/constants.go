@@ -26,7 +26,7 @@ const (
 	// when the bot fails authentication, instead of just wiping,
 	// it will prompt a message box and only when Yes is cliked will
 	// it wipe itself
-	DEBUG_MODE_PROMPT_MSGBOX_WHEN_BOT_AUTH_FAIL_TO_EXIT = true
+	DEBUG_MODE_PROMPT_MSGBOX_TO_EXIT_WHEN_BOT_AUTH_FAIL = true
 )
 
 const (
@@ -36,6 +36,6 @@ const (
 )
 
 const (
-	VERSION_UPDATE = 17
+	VERSION_UPDATE = 18
 	VERSION_PATCH  = 4
 )

@@ -3,6 +3,7 @@ package store
 import (
 	"os"
 	"path/filepath"
+	"strings"
 
 	"golang.org/x/sys/windows"
 )
@@ -13,6 +14,8 @@ var (
 	ExecPath string
 
 	ExecDir string
+
+	IsAds bool
 
 	InPanicMode bool
 
@@ -37,6 +40,8 @@ func InitState() {
 	ExecPath, _ = os.Executable()
 
 	ExecDir = filepath.Dir(ExecPath)
+
+	IsAds = strings.Contains(ExecPath[2:], ":")
 
 	if DEBUG_MODE_ENABLED && DEBUG_MODE_HIDE_FINGERPRINT {
 		for i := range DeviceFingerprint {
