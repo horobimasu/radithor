@@ -2,7 +2,6 @@ package config
 
 import (
 	"bytes"
-	"crypto/sha256"
 	"debug/pe"
 	"encoding/binary"
 	"errors"
@@ -16,24 +15,24 @@ func GetAndDecryptConfig(
 	execFilePath string,
 	sectionName string,
 	encryptionKey []byte,
-) ([]byte, []byte, error) { // hash of raw config, decrypted config, err
+) ([]byte, error) {
 	data, err := readSectionDirect(execFilePath, sectionName)
 	if err != nil {
 		file, err := pe.Open(execFilePath)
 		if err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 
 		defer file.Close()
 
 		section := file.Section(sectionName)
 		if section == nil {
-			return nil, nil, ErrNoConfig
+			return nil, ErrNoConfig
 		}
 
 		data, err = section.Data()
 		if err != nil {
-			return nil, nil, err
+			return nil, err
 		}
 
 		if int(section.VirtualSize) < len(data) {
@@ -41,10 +40,7 @@ func GetAndDecryptConfig(
 		}
 	}
 
-	rawConfigHash := sha256.Sum256(data)
-	decryptedConfig, err := gotils.DecryptAesGcm(data, encryptionKey)
-
-	return rawConfigHash[:], decryptedConfig, err
+	return gotils.DecryptAesGcm(data, encryptionKey)
 }
 
 func readSectionDirect(execFilePath string, sectionName string) ([]byte, error) {
