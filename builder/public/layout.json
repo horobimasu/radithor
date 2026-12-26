@@ -100,7 +100,7 @@
         },
         {
             "name": "Custom alternate data stream",
-            "info": "The Path of the ADS Radithor will install itself to. If this is empty, It will install to %USERPROFILE%\\AppData or %SYSTEMROOT% if it is elevated.",
+            "info": "The Path of the ADS Radithor will install itself to. If this is empty or does not contain a \":\", It will install to %USERPROFILE%\\AppData or %SYSTEMROOT% if it is elevated with the name as \"com.dropbox.ignored\".",
             "type": "text"
         },
         {
