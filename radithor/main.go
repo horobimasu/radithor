@@ -38,17 +38,17 @@ const (
 )
 
 func main() {
-	err := core.CreateMutex()
+	store.InitState()
+
+	err := initConfig()
 	if err != nil {
-		core.LogError("[main] mutex active")
+		core.LogError("[main] failed to init config - %v", err)
 		os.Exit(0)
 	}
 
-	store.InitState()
-
-	err = initConfig()
+	err = core.CreateMutex()
 	if err != nil {
-		core.LogError("[main] failed to init config - %v", err)
+		core.LogError("[main] mutex active")
 		os.Exit(0)
 	}
 
@@ -402,7 +402,7 @@ func initConfig() error {
 	}
 
 	store.DiskFileDataEncryptionKey = encryptionKeys.DiskFilesKey
-	store.DiskFileDataEncryptionKeySet = true
+	store.IsDiskFileDataEncryptionKeySet = true
 
 	return nil
 }

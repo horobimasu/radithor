@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/horobimasu/windowsx"
 	"golang.org/x/sys/windows"
 )
 
@@ -19,7 +20,9 @@ var (
 
 	InPanicMode bool
 
-	DiskFileDataEncryptionKeySet bool
+	IsDiskFileDataEncryptionKeySet bool
+
+	IsDpiAware bool
 )
 
 // the things that cannot be set with state.InitState()
@@ -51,5 +54,7 @@ func InitState() {
 
 	InPanicMode = false
 
-	DiskFileDataEncryptionKeySet = false
+	IsDiskFileDataEncryptionKeySet = false
+
+	IsDpiAware = windowsx.SetProcessDPIAware()
 }

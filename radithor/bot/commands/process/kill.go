@@ -27,7 +27,7 @@ func kill(ctx *discord.CommandContext, args []string) {
 			return
 		}
 
-		ctx.ReplyMsg("Killed PID `%d`!", pid)
+		ctx.ReplyMsg("Killed PID `%d`", pid)
 		return
 	}
 
@@ -135,6 +135,37 @@ func kill(ctx *discord.CommandContext, args []string) {
 		response.WriteString("\n```")
 
 		ctx.ReplyMsg(response.String())
+		return
+	}
+
+	if utils.HasFlags(args, []string{"scr", "screensaver"}) {
+		procs, err := utils.GetAllRunningProcs()
+		if err != nil {
+			ctx.ReplyMsg("Failed to get processes - %v", err)
+			return
+		}
+
+		for _, proc := range procs {
+			path, err := utils.GetProcFullPathFromPid(proc.Pid)
+			if err != nil {
+				continue
+			}
+
+			path = strings.ToLower(path)
+			if !strings.HasSuffix(path, ".scr") {
+				continue
+			}
+
+			err = funcs.TerminateProc(proc.Pid)
+			if err != nil {
+				continue
+			}
+
+			ctx.ReplyMsg("Killed `[%d] %s (%s)`", proc.Pid, proc.Name, path)
+			break // im like 98% sure only 1 can run at a time
+		}
+
+		ctx.ReplyMsg("Failed to find any screensavers.")
 		return
 	}
 

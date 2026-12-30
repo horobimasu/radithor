@@ -48,11 +48,6 @@ func ShowJumpscareWindow(imagePath string) error {
 		return err
 	}
 
-	err = windowsx.SetProcessDPIAware()
-	if err != nil {
-		return err
-	}
-
 	screenWidth := windowsx.GetSystemMetrics(windowsx.SM_CXSCREEN)
 	screenHeight := windowsx.GetSystemMetrics(windowsx.SM_CYSCREEN)
 

@@ -11,6 +11,20 @@ import (
 )
 
 func (*ScreenshotCommand) Exec(ctx *discord.CommandContext, args []string) {
+	if utils.HasFlag(args, "enablecache") {
+		funcs.SetDisplayMonitorsCached(true)
+
+		ctx.ReplyMsg("Enabled display monitor caching.")
+		return
+	}
+
+	if utils.HasFlag(args, "disablecache") {
+		funcs.SetDisplayMonitorsCached(false)
+
+		ctx.ReplyMsg("Disabled display monitor caching.")
+		return
+	}
+
 	var screen int
 
 	if len(args) == 1 {

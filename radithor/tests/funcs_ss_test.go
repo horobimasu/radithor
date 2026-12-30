@@ -7,11 +7,14 @@ import (
 	"radithor/funcs"
 
 	"github.com/horobimasu/gotils"
+	"github.com/horobimasu/windowsx"
 )
 
 const _SCREENSHOT_FILE_PATH = "%USERPROFILE%\\Desktop\\Screenshot.png"
 
 func TestTakeScreenshot(t *testing.T) {
+	windowsx.SetProcessDPIAware() // gets set in store.IniteState() normally
+
 	buffer, err := funcs.CaptureScreen(0, true)
 	if err != nil {
 		t.Fatalf("failed to take screenshot - %v", err)

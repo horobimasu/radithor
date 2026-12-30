@@ -3,6 +3,7 @@ package discord
 import (
 	"bytes"
 	"fmt"
+	"strings"
 
 	"github.com/bwmarrin/discordgo"
 )
@@ -25,6 +26,9 @@ func (ctx *CommandContext) GetReferenceMsg() *discordgo.Message {
 func (ctx *CommandContext) ReplyMsg(text string, args ...any) (*discordgo.Message, error) {
 	theText := fmt.Sprintf(text, args...)
 	if len(theText) > _MAX_MSG_LEN {
+		theText = strings.TrimPrefix(theText, "```")
+		theText = strings.TrimSuffix(theText, "```")
+
 		return ctx.SendComplexMsg(&discordgo.MessageSend{
 			Reference: ctx.Message.Reference(),
 			Files: []*discordgo.File{{

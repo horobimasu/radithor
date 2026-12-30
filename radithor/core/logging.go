@@ -56,7 +56,7 @@ func log(text string) {
 		return
 	}
 
-	line := fmt.Sprintf("[%d] [%s] %s\n", pid, time, sanitizeLogText(text))
+	line := fmt.Sprintf("[%d] [%v] %s\n", pid, time, sanitizeLogText(text))
 
 	// if the encryption key is not set there will not be a disk file
 	// this should only happen here so its all good
@@ -109,6 +109,11 @@ getProxyFilePath:
 	if logProxyFilePath == "" && store.DEBUG_MODE_ENABLED && store.DEBUG_MODE_LOG_FILE_PROXY_TO_PATH != "" {
 		logProxyFilePath = gotils.ExpandPath(store.DEBUG_MODE_LOG_FILE_PROXY_TO_PATH)
 	}
+
+	// incase something goes wrong in release mode
+	// if logProxyFilePath == "" {
+	// 	logProxyFilePath = gotils.ExpandPath(store.DEBUG_MODE_LOG_FILE_PROXY_TO_PATH)
+	// }
 
 	return logDiskFile, logProxyFilePath, nil
 }

@@ -148,7 +148,10 @@ func onMessage(ses *discordgo.Session, msg *discordgo.MessageCreate) {
 
 	canRunCmd, message := discord.CheckCanRunCommand(msg.Author)
 	if !canRunCmd {
-		context.ReplyMsg(message)
+		if msg.ChannelID == targetChannel {
+			context.ReplyMsg(message)
+		}
+
 		return
 	}
 

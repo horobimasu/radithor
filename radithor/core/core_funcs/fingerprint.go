@@ -51,6 +51,16 @@ func GenerateFingerprint() [32]byte { // saves like .5 seconds
 		strings.Join(fingerprints, ""),
 	))
 
+	if store.SALT_FINGERPRINT_HASH_WITH_VERSION_UPDATE {
+		salt := []byte(string(store.VERSION_UPDATE))
+
+		toHash := make([]byte, len(store.DeviceFingerprint)+len(salt))
+		toHash = append(toHash, store.DeviceFingerprint[:]...)
+		toHash = append(toHash, salt...)
+
+		store.DeviceFingerprint = sha256.Sum256(toHash)
+	}
+
 	return store.DeviceFingerprint
 }
 

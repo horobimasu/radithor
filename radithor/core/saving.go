@@ -73,7 +73,7 @@ func GetAllDiskFiles(hostFilePath string) ([]DiskFileInfo, error) {
 		var data windowsx.FindStreamData
 
 		toSearch := hostFilePath
-		if store.DEBUG_MODE_ENABLED && isAds {
+		if isAds {
 			_, adsName, _ := strings.Cut(hostFilePath[2:], ":")
 			toSearch = strings.TrimSuffix(hostFilePath, ":"+adsName)
 		}
@@ -94,30 +94,37 @@ func GetAllDiskFiles(hostFilePath string) ([]DiskFileInfo, error) {
 		for {
 			streamName := windows.UTF16ToString(data.StreamName[:])
 
-			if store.DEBUG_MODE_ENABLED && isAds {
-				pattern := regexp.MustCompile("^:.+_ads_[^_]+_[0-9a-f]{12}:\\$DATA$")
-				if !pattern.MatchString(streamName) {
-					goto findNextStrea
+			if isAds {
+				if store.DEBUG_MODE_ENABLED {
+					pattern := regexp.MustCompile("^:.+_ads_[^_]+_[0-9a-f]{12}:\\$DATA$")
+					if !pattern.MatchString(streamName) {
+						goto findNextStream
+					}
+
+					_, after, _ := strings.Cut(streamName, "_ads_")
+					split := strings.Split(after, "_")
+
+					info = append(info, DiskFileInfo{
+						Path:     fmt.Sprintf("%s%s", toSearch, streamName),
+						Name:     split[0],
+						NameHash: split[1],
+					})
+
+					goto findNextStream
+				} else {
+					pattern := regexp.MustCompile("^:.+\\.[^_]+_[0-9a-f]{12}:\\$DATA$")
+					if !pattern.MatchString(streamName) {
+						goto findNextStream
+					}
 				}
-
-				_, after, _ := strings.Cut(streamName, "_ads_")
-				split := strings.Split(after, "_")
-
-				info = append(info, DiskFileInfo{
-					Path:     fmt.Sprintf("%s%s", toSearch, streamName),
-					Name:     split[0],
-					NameHash: split[1],
-				})
-
-				goto findNextStrea
 			}
 
 			info = append(info, DiskFileInfo{
-				Path: fmt.Sprintf("%s:%s", store.ExecPath, streamName),
+				Path: fmt.Sprintf("%s%s", toSearch, streamName),
 				Name: streamName,
 			})
 
-		findNextStrea:
+		findNextStream:
 			err = windowsx.FindNextStream(handle, &data)
 			if err != nil {
 				if errors.Is(err, syscall.Errno(syscall.ERROR_HANDLE_EOF)) {
@@ -134,7 +141,7 @@ func GetAllDiskFiles(hostFilePath string) ([]DiskFileInfo, error) {
 
 func GetOrCreateDiskFile(name string) (*DiskFile, error) {
 	// only the logger should get this error
-	if !store.DiskFileDataEncryptionKeySet {
+	if !store.IsDiskFileDataEncryptionKeySet {
 		return nil, ErrEncryptionKeyNotSet
 	}
 
@@ -149,7 +156,7 @@ func GetOrCreateDiskFile(name string) (*DiskFile, error) {
 
 		adsPath = filepath.Join(store.ExecDir, adsName)
 	} else {
-		if store.IsAds { // todo, impl scanning for this pattern VERY IMPORTANT
+		if store.IsAds {
 			adsPath = store.ExecPath + "." + nameHash
 		} else {
 			adsPath = store.ExecPath + ":" + nameHash

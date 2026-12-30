@@ -1,11 +1,13 @@
 package commands_internal
 
 import (
+	"strings"
+
 	"radithor/bot/discord"
 )
 
 func (cmd *InternalCommand) Exec(ctx *discord.CommandContext, args []string) {
-	if len(args) < 1 {
+	if len(args) == 0 || !strings.HasPrefix(args[0], "-") {
 		ctx.ReplyMsg("You need to provide a flag.")
 		return
 	}

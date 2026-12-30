@@ -21,7 +21,7 @@ func logs(ctx *discord.CommandContext, args []string) {
 	defer clear(logsData)
 
 	err = file.WithData(func(data []byte) error {
-		logsData = data
+		logsData = bytes.Clone(data)
 		return nil
 	})
 

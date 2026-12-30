@@ -3,7 +3,7 @@ package store
 const (
 	// if this is false, none of the other
 	// vals in this block will matter
-	DEBUG_MODE_ENABLED = true
+	DEBUG_MODE_ENABLED = false
 
 	// if this is true, only the owner of the server
 	// will be able to run any commands
@@ -33,9 +33,11 @@ const (
 	DISALLOW_LOGGING = false
 
 	SHORTEN_USERPROFILE_PATHS_IN_LOGS = true
+
+	SALT_FINGERPRINT_HASH_WITH_VERSION_UPDATE = false
 )
 
 const (
-	VERSION_UPDATE = 18
+	VERSION_UPDATE = 19
 	VERSION_PATCH  = 4
 )

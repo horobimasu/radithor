@@ -2,49 +2,208 @@ package funcs
 
 import (
 	"bytes"
+	"errors"
+	"fmt"
 	"image"
 	"image/png"
+	"sync"
+	"syscall"
 	"unsafe"
 
 	"github.com/horobimasu/windowsx"
-	"github.com/kbinani/screenshot"
+)
+
+var (
+	cacheMonitors bool
+	allMonitors   []image.Rectangle
+)
+
+var (
+	enumDisplaysMutex sync.Mutex
+
+	onEnumDisplayMonitors = syscall.NewCallback(func(
+		monitor uintptr,
+		_ uintptr,
+		_ uintptr,
+		_ uintptr,
+	) uintptr {
+		var info windowsx.MonitorInfo
+
+		err := windowsx.GetMonitorInfo(monitor, &info)
+		if err != nil {
+			return 1
+		}
+
+		allMonitors = append(allMonitors, image.Rect(
+			int(info.MonitorRect.Left),
+			int(info.MonitorRect.Top),
+			int(info.MonitorRect.Right),
+			int(info.MonitorRect.Bottom),
+		))
+
+		return 1
+	})
 )
 
 func CaptureScreen(index int, drawCursor bool) (*bytes.Buffer, error) {
-	bounds := screenshot.GetDisplayBounds(index)
+	var screensaverRunning int32
 
-	img, err := screenshot.CaptureRect(bounds)
+	err := windowsx.SystemParametersInfo(
+		windowsx.SPI_GETSCREENSAVERRUNNING,
+		0,
+		unsafe.Pointer(&screensaverRunning),
+		0,
+	)
+
 	if err != nil {
+		return nil, err
+	}
+
+	if screensaverRunning != 0 {
+		return nil, errors.New("cannot capture screen while screensaver is running")
+	}
+
+	bounds, err := getDisplayBounds(index)
+	if err != nil {
+		return nil, err
+	}
+
+	img, err := captureRect(bounds, drawCursor)
+	if err != nil {
+		return nil, err
+	}
+
+	var buffer bytes.Buffer
+
+	encoder := png.Encoder{CompressionLevel: png.BestSpeed}
+
+	err = encoder.Encode(&buffer, img)
+	if err != nil {
+		return nil, err
+	}
+
+	return &buffer, nil
+}
+
+func SetDisplayMonitorsCached(cache bool) {
+	enumDisplaysMutex.Lock()
+	defer enumDisplaysMutex.Unlock()
+
+	cacheMonitors = cache
+}
+
+func captureRect(rect image.Rectangle, drawCursor bool) (*image.RGBA, error) {
+	width := rect.Dx()
+	height := rect.Dy()
+
+	device, err := windowsx.GetDc(0)
+	if err != nil {
+		return nil, err
+	}
+
+	defer windowsx.ReleaseDc(0, device)
+
+	context, err := windowsx.CreateCompatibleDc(device)
+	if err != nil {
+		return nil, err
+	}
+
+	defer windowsx.DeleteDc(context)
+
+	bitmap, err := windowsx.CreateCompatibleBitmap(device, int32(width), int32(height))
+	if err != nil {
+		return nil, err
+	}
+
+	defer windowsx.DeleteObject(bitmap)
+
+	old, err := windowsx.SelectObject(context, bitmap)
+	if err != nil {
+		return nil, err
+	}
+
+	err = windowsx.BitBlt(
+		context,
+		0,
+		0,
+		int32(width),
+		int32(height),
+		device,
+		int32(rect.Min.X),
+		int32(rect.Min.Y),
+		windowsx.SRCCOPY,
+	)
+
+	if err != nil {
+		windowsx.SelectObject(context, old)
 		return nil, err
 	}
 
 	if drawCursor {
-		err = drawCursorToImage(img, bounds.Min)
-		if err != nil {
-			goto afterDrawCursor
-		}
+		drawCursorToContext(context, rect.Min)
 	}
 
-afterDrawCursor:
-	buffer := new(bytes.Buffer)
+	windowsx.SelectObject(context, old)
 
-	err = png.Encode(buffer, img)
+	header := windowsx.BitmapInfoHeader{
+		Size:     uint32(unsafe.Sizeof(windowsx.BitmapInfoHeader{})),
+		Width:    int32(width),
+		Height:   -int32(height),
+		Planes:   1,
+		BitCount: 32,
+	}
+
+	img, err := createImage(image.Rect(0, 0, width, height))
 	if err != nil {
 		return nil, err
 	}
 
-	return buffer, nil
-}
+	lines := windowsx.GetDiBits(
+		device,
+		bitmap,
+		0,
+		uint32(height),
+		&img.Pix[0],
+		(*windowsx.BitmapInfo)(unsafe.Pointer(&header)),
+		windowsx.DIB_RGB_COLORS,
+	)
 
-func drawCursorToImage(img *image.RGBA, origin image.Point) error {
-	err := windowsx.SetProcessDPIAware()
-	if err != nil {
-		return err
+	if lines == 0 {
+		return nil, errors.New("failed to copy bitmap")
 	}
 
+	for i := 0; i < len(img.Pix); i += 4 {
+		img.Pix[i], img.Pix[i+2] = img.Pix[i+2], img.Pix[i]
+		img.Pix[i+3] = 255
+	}
+
+	return img, nil
+}
+
+func getDisplayBounds(index int) (image.Rectangle, error) {
+	enumDisplaysMutex.Lock()
+	defer enumDisplaysMutex.Unlock()
+
+	if !cacheMonitors || len(allMonitors) == 0 {
+		allMonitors = allMonitors[:0]
+
+		err := windowsx.EnumDisplayMonitors(0, nil, onEnumDisplayMonitors, 0)
+		if err != nil {
+			return image.Rectangle{}, err
+		}
+	}
+
+	if index < 0 || index >= len(allMonitors) {
+		return image.Rectangle{}, errors.New("monitor index out of range")
+	}
+
+	return allMonitors[index], nil
+}
+
+func drawCursorToContext(context uintptr, origin image.Point) error {
 	var cursor windowsx.CursorInfo
 
-	err = windowsx.GetCursorInfo(&cursor)
+	err := windowsx.GetCursorInfo(&cursor)
 	if err != nil {
 		return err
 	}
@@ -68,67 +227,24 @@ func drawCursorToImage(img *image.RGBA, origin image.Point) error {
 		defer windowsx.DeleteObject(icon.Color)
 	}
 
-	width := img.Bounds().Dx()
-	height := img.Bounds().Dy()
-
-	context, err := windowsx.CreateCompatibleDc(0)
-	if err != nil {
-		return err
-	}
-
-	defer windowsx.DeleteDc(context)
-
-	header := windowsx.BitmapInfoHeader{
-		Size:     uint32(unsafe.Sizeof(windowsx.BitmapInfoHeader{})),
-		Width:    int32(width),
-		Height:   -int32(height),
-		Planes:   1,
-		BitCount: 32,
-	}
-
-	var bits unsafe.Pointer
-
-	section, err := windowsx.CreateDibSection(context, &header, 0, &bits, 0, 0)
-	if err != nil {
-		return err
-	}
-
-	if section == 0 || bits == nil {
-		return err
-	}
-
-	defer windowsx.DeleteObject(section)
-
-	old, err := windowsx.SelectObject(context, section)
-	if err != nil {
-		return err
-	}
-
-	defer windowsx.SelectObject(context, old)
-
-	pixel := unsafe.Slice((*byte)(bits), width*height*4)
-
-	for i := 0; i < len(pixel); i += 4 {
-		pixel[i] = img.Pix[i+2]
-		pixel[i+1] = img.Pix[i+1]
-		pixel[i+2] = img.Pix[i]
-		pixel[i+3] = 255
-	}
-
 	x := int(cursor.ScreenPos.X) - int(icon.XHotspot) - origin.X
 	y := int(cursor.ScreenPos.Y) - int(icon.YHotspot) - origin.Y
 
-	err = windowsx.DrawIconEx(context, int32(x), int32(y), cursor.Cursor, 0, 0, 0, 0, windowsx.DI_NORMAL)
-	if err != nil {
-		return err
-	}
+	return windowsx.DrawIconEx(context, int32(x), int32(y), cursor.Cursor, 0, 0, 0, 0, windowsx.DI_NORMAL)
+}
 
-	for i := 0; i < len(pixel); i += 4 {
-		img.Pix[i] = pixel[i+2]
-		img.Pix[i+1] = pixel[i+1]
-		img.Pix[i+2] = pixel[i]
-		img.Pix[i+3] = 255
-	}
+// from the original screenshot util i used
+// github.com/kbinani/screenshot
+func createImage(rect image.Rectangle) (img *image.RGBA, err error) { // i fucking dispise naming returns
+	defer func() {
+		recover := recover()
+		if recover != nil {
+			img = nil
+			err = fmt.Errorf("%v", recover)
+		}
+	}()
 
-	return nil
+	// image.NewRGBA may panic if rect is too large.
+	img = image.NewRGBA(rect)
+	return img, nil
 }

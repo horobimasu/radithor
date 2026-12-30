@@ -63,10 +63,13 @@ func (*MicrophoneCommand) Exec(ctx *discord.CommandContext, args []string) {
 		return
 	}
 
+	msg, _ := ctx.ReplyMsg("Recording...")
+
 	time.Sleep(time.Duration(timeout) * time.Second)
 
 	err = device.Stop()
 	if err != nil {
+		ctx.DeleteMsg(msg.ID)
 		ctx.ReplyMsg("Failed to stop audio device - %v", err)
 		return
 	}
@@ -93,6 +96,7 @@ func (*MicrophoneCommand) Exec(ctx *discord.CommandContext, args []string) {
 	recording.Write(header)
 	recording.Write(audioData)
 
+	ctx.DeleteMsg(msg.ID)
 	ctx.SendComplexMsg(&discordgo.MessageSend{
 		Reference: ctx.Message.Reference(),
 		Files: []*discordgo.File{{

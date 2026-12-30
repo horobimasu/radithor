@@ -1,9 +1,13 @@
 package commands_this
 
-import "radithor/bot/discord"
+import (
+	"strings"
+
+	"radithor/bot/discord"
+)
 
 func (cmd *RadCommand) Exec(ctx *discord.CommandContext, args []string) {
-	if len(args) < 1 {
+	if len(args) == 0 || !strings.HasPrefix(args[0], "-") {
 		ctx.ReplyMsg("You need to provide a flag.")
 		return
 	}
