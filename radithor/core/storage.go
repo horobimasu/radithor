@@ -21,6 +21,8 @@ type persistentConfig struct {
 	} `json:"command_settings"`
 
 	WasInPanicMode bool `json:"was_in_panic_mode"`
+
+	WhitelistedOperatorIds []string `json:"whitelisted_operators"`
 }
 
 func LoadPersistentConfig() error {

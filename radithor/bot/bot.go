@@ -107,18 +107,17 @@ func StartBot() {
 	message := discord_utils.GetConnectionMsg(isNew)
 
 	pic, err := funcs.CaptureScreen(0, true)
-	if err != nil {
+	if err == nil {
+		bot.ChannelMessageSendComplex(targetChannel, &discordgo.MessageSend{
+			Content: message,
+			Files: []*discordgo.File{{
+				Name:   "ss.jpg",
+				Reader: pic,
+			}},
+		})
+	} else {
 		bot.ChannelMessageSend(targetChannel, message)
-		return
 	}
-
-	bot.ChannelMessageSendComplex(targetChannel, &discordgo.MessageSend{
-		Content: message,
-		Files: []*discordgo.File{{
-			Name:   "ss.jpg",
-			Reader: pic,
-		}},
-	})
 
 	if store.DEBUG_MODE_ENABLED {
 		bot.ChannelMessageSend(targetChannel, "THIS BUILD IS IN DEBUG MODE")

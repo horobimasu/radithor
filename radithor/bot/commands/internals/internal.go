@@ -30,6 +30,7 @@ func CreateCommand() *InternalCommand {
 	cmd.AddFlag("isDebugMode", "Check the status of debug mode.", isDebugMode)
 	cmd.AddFlag("fingerprint", "Gets the unhashed and hashed device fingerprint.", fingerprint)
 	cmd.AddFlag("getState", "Gets Radithor's state.", getState)
+	cmd.AddFlag("whitelist", "Manage users whitelist to running commands.", whitelist)
 
 	return cmd
 }

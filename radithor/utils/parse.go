@@ -37,6 +37,27 @@ func HasFlagStr(text string, flag string) bool {
 	return HasFlag(strings.Fields(text), flag)
 }
 
+func UnwrapFirstQuotes(splitText []string) (string, string) { // the wrapped text, the remainder
+	text := strings.Join(splitText, " ")
+
+	first := strings.Index(text, "\"")
+	if first == -1 {
+		return "", text
+	}
+
+	last := strings.Index(text[first+1:], "\"")
+	if last == -1 {
+		return "", text
+	}
+
+	closing := first + 1 + last
+
+	wrapped := text[first+1 : closing]
+	remainder := strings.TrimSpace(text[closing+1:])
+
+	return wrapped, remainder
+}
+
 func UnwrapQuotes(splitText []string) string {
 	text := strings.Join(splitText, " ")
 

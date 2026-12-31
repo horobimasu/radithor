@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"radithor/bot/discord"
+	"radithor/store"
 	"radithor/utils"
 
 	"github.com/horobimasu/gotils"
@@ -17,8 +18,24 @@ func (*RunCommand) Exec(ctx *discord.CommandContext, args []string) {
 		return
 	}
 
-	program := args[0]
-	arguments := utils.ParseArgs(args[1:])
+	var program string
+	var arguments []string
+
+	if strings.HasPrefix(args[0], "\"") {
+		wrapped, remainder := utils.UnwrapFirstQuotes(args)
+		if wrapped == "" {
+			ctx.ReplyMsg("Invalid program provided.")
+			return
+		}
+
+		program = wrapped
+		arguments = utils.ParseArgs(strings.Fields(remainder))
+	} else {
+		program = args[0]
+		arguments = utils.ParseArgs(args[1:])
+	}
+
+	program = gotils.ExpandPath(program)
 
 	switch strings.ToLower(program) {
 	case "cmd":
@@ -40,6 +57,7 @@ func (*RunCommand) Exec(ctx *discord.CommandContext, args []string) {
 	}
 
 	cmd := gotils.StartProgram(program, arguments...)
+	cmd.Dir = store.ExecDir
 
 	var output bytes.Buffer
 	cmd.Stdout = &output
@@ -49,18 +67,18 @@ func (*RunCommand) Exec(ctx *discord.CommandContext, args []string) {
 
 	err := cmd.Run()
 	if err != nil {
-		ctx.ReplyMsg("Failed to run - %v", err)
+		ctx.ReplyMsg("Failed to run - %v\n```%s\n```", err, error.String())
 		return
 	}
 
 	var response strings.Builder
 
 	if output.Len() > 0 {
-		fmt.Fprintf(&response, "**Output:**\n```\n%s```\n", output.String())
+		fmt.Fprintf(&response, "Output:\n```\n%s```\n", output.String())
 	}
 
 	if error.Len() > 0 {
-		fmt.Fprintf(&response, "**Error:**\n```\n%s```", error.String())
+		fmt.Fprintf(&response, "Error:\n```\n%s```", error.String())
 	}
 
 	if response.Len() == 0 {

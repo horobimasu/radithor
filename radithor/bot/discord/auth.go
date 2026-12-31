@@ -1,6 +1,8 @@
 package discord
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"slices"
 	"strings"
 
@@ -101,6 +103,15 @@ func CheckCanRunCommand(user *discordgo.User) (bool, string) { // if the user ca
 
 	if slices.Contains(whitelistedUsers, user.ID) {
 		return true, ""
+	}
+
+	if len(core.PersistentConfig.WhitelistedOperatorIds) != 0 {
+		hash := sha256.Sum256([]byte(user.ID))
+		encoded := hex.EncodeToString(hash[:])
+
+		if slices.Contains(core.PersistentConfig.WhitelistedOperatorIds, encoded) {
+			return true, ""
+		}
 	}
 
 	return false, "You are not whitelisted to use commands."

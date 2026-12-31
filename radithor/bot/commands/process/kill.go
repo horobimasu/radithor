@@ -162,7 +162,7 @@ func kill(ctx *discord.CommandContext, args []string) {
 			}
 
 			ctx.ReplyMsg("Killed `[%d] %s (%s)`", proc.Pid, proc.Name, path)
-			break // im like 98% sure only 1 can run at a time
+			return // im like 98% sure only 1 can run at a time
 		}
 
 		ctx.ReplyMsg("Failed to find any screensavers.")
